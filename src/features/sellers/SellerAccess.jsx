@@ -1,41 +1,61 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { SessionStatus } from '../auth/AuthContext'
+import { list } from '../catalog/api'
 import { getSeller } from './sellers.service'
 
 export default function SellerAccess() {
   const [seller, setSeller] = useState(null)
+  const [stores, setStores] = useState(null)
+  const [selectedId, selectStore] = useState('')
   const [error, setError] = useState('')
   const [attempt, retry] = useState(0)
+  const active = seller?.approvalStatus === 'APPROVED' && seller.operationalStatus === 'ACTIVE'
+
+  const refreshStores = useCallback(async (signal) => {
+    const first = await list('stores', { page: 1 }, signal)
+    const values = [...first.data]
+    const count = Math.ceil(first.meta.total / first.meta.pageSize)
+    for (let page = 2; page <= count; page++) values.push(...(await list('stores', { page }, signal)).data)
+    if (!signal?.aborted) setStores(values)
+  }, [])
 
   useEffect(() => {
-    let active = true
+    let mounted = true
     let refreshing = false
-    async function update() {
+    async function refresh() {
       if (refreshing) return
       refreshing = true
       try {
         const record = await getSeller()
-        if (active) { setSeller(record); setError('') }
+        if (mounted) setSeller(record)
       } catch (failure) {
-        if (active) setError(failure.message)
+        if (mounted) setError(failure.message)
       } finally { refreshing = false }
     }
-    update()
-    window.addEventListener('focus', update)
-    const timer = setInterval(update, 30000)
+    refresh()
+    window.addEventListener('focus', refresh)
+    const timer = setInterval(refresh, 30000)
     return () => {
-      active = false
+      mounted = false
       clearInterval(timer)
-      window.removeEventListener('focus', update)
+      window.removeEventListener('focus', refresh)
     }
   }, [attempt])
 
-  if (error || !seller) return <SessionStatus loading={!error} error={error} retry={() => {
-    setError('')
-    setSeller(null)
-    retry((previous) => previous + 1)
+  useEffect(() => {
+    if (!active) return
+    const controller = new AbortController()
+    refreshStores(controller.signal).catch((failure) => {
+      if (!controller.signal.aborted) setError(failure.message)
+    })
+    return () => controller.abort()
+  }, [active, attempt, refreshStores])
+
+  if (error || !seller || (active && !stores)) return <SessionStatus loading={!error} error={error} retry={() => {
+    setError(''); setSeller(null); setStores(null); retry((value) => value + 1)
   }} />
-  if (seller.status !== 'APPROVED') return <Navigate to="/onboarding" replace />
-  return <Outlet context={{ seller, setSeller }} />
+  if (!active) return <Navigate to="/onboarding" replace />
+  const selectedStore = stores.find((store) => store.id === selectedId) ?? stores.find((store) => store.primary) ?? stores[0]
+  return <Outlet context={{ seller, selectedStore, stores, selectStore, refreshStores }} />
 }

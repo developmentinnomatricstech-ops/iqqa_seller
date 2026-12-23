@@ -28,6 +28,7 @@ export default function OnboardingPage() {
     return () => controller.abort()
   }, [load])
 
+  const inactive = record?.approvalStatus === 'APPROVED' && record.operationalStatus === 'INACTIVE'
   const locked = record && (record.status === 'SUSPENDED' || record.status === 'APPROVED' ||
     (record.status === 'PENDING' && record.submittedAt))
   return <main className="mx-auto max-w-5xl px-4 py-6 sm:px-7">
@@ -38,13 +39,13 @@ export default function OnboardingPage() {
         <Button onClick={() => load()}>Try again</Button></div> :
       <>
         {(locked || record.status === 'REJECTED') && <section className="panel mb-4 space-y-3 p-5">
-          <Badge>{record.status[0] + record.status.slice(1).toLowerCase()}</Badge>
+          <Badge>{inactive ? 'Inactive' : record.status[0] + record.status.slice(1).toLowerCase()}</Badge>
           <p className="text-sm">{
-            { PENDING: 'Your application is awaiting review.', REJECTED: 'Update your details or documents and submit the application again.',
+            inactive ? 'Your application is approved. Admin must enable operations.' : { PENDING: 'Your application is awaiting review.', REJECTED: 'Update your details or documents and submit the application again.',
               SUSPENDED: 'Your operational workspace is suspended.', APPROVED: 'Your application was approved.' }[record.status]
           }</p>
           {record.reason && <p className="whitespace-pre-wrap break-words text-sm"><strong>Reason</strong> {record.reason}</p>}
-          {record.status === 'APPROVED'
+          {record.status === 'APPROVED' && !inactive
             ? <Link className="subtle-link" to="/">Open seller dashboard</Link>
             : locked && <Button onClick={() => load()}>Refresh status</Button>}
         </section>}

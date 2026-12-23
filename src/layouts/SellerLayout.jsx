@@ -53,6 +53,11 @@ export default function SellerLayout() {
           <span className="truncate font-semibold">{page?.name || 'Seller'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <select aria-label="Selected store" className="control w-28 sm:w-44"
+            value={sellerAccess.selectedStore?.id ?? ''} onChange={(event) => sellerAccess.selectStore(event.target.value)}>
+            {!sellerAccess.stores.length && <option value="">No stores</option>}
+            {sellerAccess.stores.map((store) => <option key={store.id} value={store.id}>{store.store.name}</option>)}
+          </select>
           <div className="grid size-8 place-items-center rounded-full bg-accent-soft text-xs font-bold text-[#984318]">{initials}</div>
           <div className="hidden text-xs sm:block"><p className="font-semibold">{account.name}</p><p className="text-muted">Seller</p></div>
           <Button variant="ghost" aria-label="Log out" title="Log out" className="p-2" onClick={signOut}><LogOut size={17} /></Button>
