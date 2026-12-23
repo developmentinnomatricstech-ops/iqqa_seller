@@ -5,7 +5,7 @@ import CoverageMap from '../coverage/CoverageMap'
 import '../coverage/coverage.css'
 
 const fallbackCenter = { latitude: 12.9716, longitude: 77.5946 }
-export const emptyCoverage = () => ({ center: { latitude: '', longitude: '' }, radiusKm: 5, exclusions: [] })
+export const emptyCoverage = () => ({ center: { latitude: '', longitude: '' }, radiusKm: 10, exclusions: [] })
 
 export default function CoverageEditor({ value, onChange, onEditingChange = () => {}, locate = false }) {
   const [draft, setDraft] = useState(null)
@@ -16,7 +16,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
     Math.abs(center.latitude) <= 85 && Math.abs(center.longitude) <= 180
   const mapCoverage = {
     center: pinSet ? { latitude: Number(center.latitude), longitude: Number(center.longitude) } : fallbackCenter,
-    radiusKm: radiusKm >= 0.1 && radiusKm <= 10 ? Number(radiusKm) : 5,
+    radiusKm: radiusKm >= 0.1 && radiusKm <= 10 ? Number(radiusKm) : 10,
     exclusions,
   }
 
