@@ -49,7 +49,7 @@ export default function ProductEditor({ record, onSave, onClose }) {
           value={item.pricePaise ? item.pricePaise / 100 : ''} onChange={(event) => change(item.key, { pricePaise: Math.round(Number(event.target.value) * 100) })} />
         <Field label="Default MRP (INR)" type="number" step="0.01" min="0.01" required
           value={item.mrpPaise ? item.mrpPaise / 100 : ''} onChange={(event) => change(item.key, { mrpPaise: Math.round(Number(event.target.value) * 100) })} />
-        <Button disabled={variants.length === 1} onClick={() => setVariants(variants.filter((row) => row.key !== item.key))}>Remove variant</Button>
+        <Button variant="danger" disabled={variants.length === 1} onClick={() => setVariants(variants.filter((row) => row.key !== item.key))}>Remove variant</Button>
       </div>)}
       <Button disabled={variants.length >= 12} onClick={() => setVariants([...variants, emptyVariant()])}>Add variant</Button>
     </div>

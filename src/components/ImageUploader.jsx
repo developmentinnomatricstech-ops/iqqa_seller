@@ -36,7 +36,7 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
     <div className="flex flex-wrap items-center gap-2">
       {images.map((image, index) => <div key={`${index}-${image.slice(-18)}`} className="relative">
         <ImageThumb src={image} className="size-16" />
-        <Button variant="secondary" aria-label={`Remove image ${index + 1}`} className="absolute -right-1 -top-1 p-0.5"
+        <Button variant="danger" aria-label={`Remove image ${index + 1}`} className="absolute -right-1 -top-1 p-0.5"
           onClick={() => onChange(images.filter((_, item) => item !== index))}><X size={13} /></Button>
       </div>)}
       <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-canvas focus-within:ring-2 focus-within:ring-accent">

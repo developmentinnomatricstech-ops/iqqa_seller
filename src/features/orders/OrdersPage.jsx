@@ -38,7 +38,7 @@ function OrderDetail({ order, sellerId, close }) {
     </ol>
     {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
     {(next || order.status === 'Ready for pickup') && <div className="mt-5 flex justify-end border-t border-line pt-4">
-      {next ? <Button variant="primary" onClick={advance}>{next === 'Preparing' ? 'Accept order' : 'Mark ready for pickup'}</Button>
+      {next ? <Button variant={next === 'Preparing' ? 'success' : 'primary'} onClick={advance}>{next === 'Preparing' ? 'Accept order' : 'Mark ready for pickup'}</Button>
         : <Link className="subtle-link" to={`/pickups?order=${order.id}`}>Go to pickup verification</Link>}
     </div>}
   </Dialog>

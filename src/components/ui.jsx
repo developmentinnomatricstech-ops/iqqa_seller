@@ -6,11 +6,12 @@ const buttonStyles = {
   primary: 'bg-ink text-white hover:bg-neutral-700',
   secondary: 'border border-line bg-white text-ink hover:bg-canvas',
   danger: 'bg-red-700 text-white hover:bg-red-800',
-  ghost: 'text-muted hover:bg-canvas hover:text-ink',
+  success: 'bg-green-700 text-white hover:bg-green-800',
+  ghost: 'border border-line text-muted hover:bg-canvas hover:text-ink',
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+  return <button type={type} className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
@@ -139,7 +140,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', onClose, onCo
   </Dialog>
 }
 
-export function Form({ onSave, onClose, children, label = 'Save changes', success = 'Changes saved' }) {
+export function Form({ onSave, onClose, children, label = 'Save changes', submitVariant = 'primary', success = 'Changes saved' }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   return <form onSubmit={async (event) => {
@@ -156,7 +157,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', succes
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
       {onClose && <Button onClick={onClose}>Cancel</Button>}
-      <Button variant="primary" type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
+      <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
     </div>
   </form>
 }

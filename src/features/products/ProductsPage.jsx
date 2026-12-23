@@ -24,8 +24,8 @@ export default function ProductsPage() {
       { key: 'reason', label: 'Review reason' },
       { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-1">
         <Button onClick={() => setEditor(row)}>Edit</Button><Button onClick={() => setMedia(row)}>Images</Button>
-        {row.status !== 'INACTIVE' && <Button onClick={() => setConfirmation({ row, archive: false })}>Deactivate</Button>}
-        <Button onClick={() => setConfirmation({ row, archive: true })}>Archive</Button>
+        {row.status !== 'INACTIVE' && <Button variant="danger" onClick={() => setConfirmation({ row, archive: false })}>Deactivate</Button>}
+        <Button variant="danger" onClick={() => setConfirmation({ row, archive: true })}>Archive</Button>
       </div> },
     ]} />
     {editor && <Dialog title={editor.id ? 'Edit product' : 'Add product'} onClose={close} wide>
@@ -43,7 +43,7 @@ export default function ProductsPage() {
       }} />
     </Dialog>}
     {confirmation && <Dialog title={confirmation.archive ? 'Archive product' : 'Deactivate product'} onClose={() => setConfirmation(null)}>
-      <Form label={confirmation.archive ? 'Archive' : 'Deactivate'} onClose={() => setConfirmation(null)} onSave={async () => {
+      <Form submitVariant="danger" label={confirmation.archive ? 'Archive' : 'Deactivate'} onClose={() => setConfirmation(null)} onSave={async () => {
         const path = 'products/' + confirmation.row.id
         await (confirmation.archive ? remove(path) : change(path + '/deactivate', {}))
         setConfirmation(null); reload()

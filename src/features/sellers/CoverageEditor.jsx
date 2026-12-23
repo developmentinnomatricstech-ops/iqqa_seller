@@ -75,7 +75,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
       <Field label="Area name" maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
       <p className="my-2 text-xs text-muted">{draft.points.length} of 20 vertices. Three are required.</p>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={!draft.points.length}>Remove last vertex</Button>
+        <Button variant="danger" onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={!draft.points.length}>Remove last vertex</Button>
         <Button onClick={() => start(null)}>Cancel area</Button>
         <Button variant="primary" onClick={saveArea} disabled={!draft.name.trim() || draft.points.length < 3}>Save area</Button>
       </div>
@@ -83,7 +83,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
       {exclusions.map((area) => <li key={area.id} className="flex items-center justify-between gap-2 py-2">
         <span className="break-all text-sm">{area.name}</span><div className="flex gap-1">
           <Button aria-label={'Edit ' + area.name} variant="ghost" onClick={() => start(area)}><Pencil size={16} /></Button>
-          <Button aria-label={'Remove ' + area.name} variant="ghost"
+          <Button aria-label={'Remove ' + area.name} variant="danger"
             onClick={() => onChange({ ...value, exclusions: exclusions.filter(({ id }) => id !== area.id) })}><Trash2 size={16} /></Button>
         </div>
       </li>)}

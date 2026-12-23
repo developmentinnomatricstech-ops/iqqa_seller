@@ -27,7 +27,7 @@ export default function ImageUpload({ images, onUpload, onRemove }) {
     <div className="flex flex-wrap gap-2">
       {images.map((item) => <div key={item.id} className="flex flex-col gap-1">
         <img className="size-24 rounded-lg border border-line object-cover" src={item.url} alt="Catalog image" loading="lazy" />
-        <Button disabled={busy} onClick={() => perform(() => onRemove(item))}>Remove</Button>
+        <Button variant="danger" disabled={busy} onClick={() => perform(() => onRemove(item))}>Remove</Button>
       </div>)}
     </div>
   </div>

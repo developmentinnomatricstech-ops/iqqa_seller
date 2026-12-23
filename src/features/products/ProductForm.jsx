@@ -45,7 +45,7 @@ export default function ProductForm({ product, categories, sellerId, close }) {
         <Field label="Stock" type="number" min="0" step="1" required value={variant.stock} onChange={(event) => update(variant.key, { stock: event.target.value })} />
         <div className="col-span-2 flex items-center justify-between sm:col-span-4">
           <span className="text-xs text-muted">{discount(Number(variant.price), Number(variant.mrp))}% off</span>
-          <Button variant="ghost" onClick={() => setVariants((current) => current.filter((item) => item.key !== variant.key))}><X size={15} /> Remove variant</Button>
+          <Button variant="danger" onClick={() => setVariants((current) => current.filter((item) => item.key !== variant.key))}><X size={15} /> Remove variant</Button>
         </div>
       </div>)}
     </div>

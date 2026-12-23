@@ -8,7 +8,7 @@ export function RowActions({ onView, onEdit, onDelete }) {
   return <div className="flex justify-end gap-1">
     {onView && <Button variant="ghost" className="p-2" aria-label="View details" onClick={onView}><Eye size={16} /></Button>}
     {onEdit && <Button variant="ghost" className="p-2" aria-label="Edit record" onClick={onEdit}><Pencil size={16} /></Button>}
-    {onDelete && <Button variant="ghost" className="p-2 hover:text-red-700" aria-label="Delete record" onClick={onDelete}><Trash2 size={16} /></Button>}
+    {onDelete && <Button variant="danger" className="p-2" aria-label="Delete record" onClick={onDelete}><Trash2 size={16} /></Button>}
   </div>
 }
 
