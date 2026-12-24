@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, ImagePlus, Star, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Star, Trash2 } from 'lucide-react'
 import { Badge, Button, Field, ImageThumb } from '../../components/ui'
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
@@ -42,17 +42,13 @@ export default function ProductPhotos({ photos, onChange }) {
 
   return <section className="space-y-3 sm:col-span-2">
     <h3 className="font-bold">Images</h3>
-    {photos.length < 6 && <Field label="Add images" full>
-      <input className="control" type="file" accept={accept} multiple onChange={choose} />
-    </Field>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     {photos.length > 0 && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {photos.map((photo, index) => <div key={photo.key} className="min-w-0 space-y-2 rounded-xl border border-line p-2">
         <PhotoPreview photo={photo} index={index} />
         <div className="flex flex-wrap items-center gap-1">
           {index === 0 ? <Badge>Primary</Badge> : <Button className="px-2" title="Set as primary" aria-label={`Set image ${index + 1} as primary`} onClick={() => move(index, 0)}><Star size={15} /></Button>}
-          <Button className="px-2" disabled={index === 0} aria-label={`Move image ${index + 1} earlier`} onClick={() => move(index, index - 1)}><ArrowUp size={15} /></Button>
-          <Button className="px-2" disabled={index === photos.length - 1} aria-label={`Move image ${index + 1} later`} onClick={() => move(index, index + 1)}><ArrowDown size={15} /></Button>
+          <Button className="px-2" disabled={index === 0} aria-label={`Move image ${index + 1} left`} onClick={() => move(index, index - 1)}><ArrowLeft size={15} /></Button>
+          <Button className="px-2" disabled={index === photos.length - 1} aria-label={`Move image ${index + 1} right`} onClick={() => move(index, index + 1)}><ArrowRight size={15} /></Button>
           <Button variant="danger" className="px-2" title="Remove image" aria-label={`Remove image ${index + 1}`} onClick={() => {
             setError('')
             onChange(photos.filter((item) => item.key !== photo.key))
@@ -63,5 +59,9 @@ export default function ProductPhotos({ photos, onChange }) {
         </Field>
       </div>)}
     </div>}
+    {photos.length < 6 && <Field label="Add images" full>
+      <input className="control" type="file" accept={accept} multiple onChange={choose} />
+    </Field>}
+    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
   </section>
 }
