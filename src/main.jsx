@@ -13,7 +13,6 @@ import DashboardPage from './features/dashboard/DashboardPage'
 import OrdersPage from './features/orders/OrdersPage'
 import PickupsPage from './features/pickups/PickupsPage'
 import ProductsPage from './features/products/ProductsPage'
-import InventoryPage from './features/catalog/InventoryPage'
 import SettingsPage from './features/settings/SettingsPage'
 import SellerLayout from './layouts/SellerLayout'
 import { DataProvider } from './services/DataContext'
@@ -33,7 +32,7 @@ createRoot(document.getElementById('root')).render(
               <Route element={<SellerLayout />}>
                 <Route index element={<DashboardPage />} />
                 <Route path="products" element={<ProductsPage />} />
-                <Route path="inventory" element={<InventoryPage />} />
+                <Route path="inventory" element={<Navigate to="/products" replace />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="pickups" element={<PickupsPage />} />
                 <Route path="coverage" element={<CoveragePage />} />

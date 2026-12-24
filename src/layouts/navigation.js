@@ -4,7 +4,6 @@ export const navigation = [
   { title: 'Overview', items: [{ path: '/', name: 'Dashboard', icon: ChartNoAxesColumnIncreasing }] },
   { title: 'Operations', items: [
     { path: '/products', name: 'Products', icon: Package },
-    { path: '/inventory', name: 'Inventory', icon: Package },
     { path: '/orders', name: 'Orders', icon: ShoppingBag },
     { path: '/pickups', name: 'Pickup Verification', icon: ClipboardCheck },
     { path: '/coverage', name: 'Delivery Coverage', icon: MapPinned },

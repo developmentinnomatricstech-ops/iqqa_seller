@@ -140,7 +140,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', onClose, onCo
   </Dialog>
 }
 
-export function Form({ onSave, onClose, children, label = 'Save changes', submitVariant = 'primary', success = 'Changes saved' }) {
+export function Form({ onSave, onClose, children, label = 'Save changes', submitVariant = 'primary', success = 'Changes saved', lockWhileSaving = false }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   return <form onSubmit={async (event) => {
@@ -153,10 +153,10 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
       if (success) toast.success(success)
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }}>
-    <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    <fieldset disabled={lockWhileSaving && saving} className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">{children}</fieldset>
     {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
-      {onClose && <Button onClick={onClose}>Cancel</Button>}
+      {onClose && <Button onClick={onClose} disabled={lockWhileSaving && saving}>Cancel</Button>}
       <Button variant={submitVariant} type="submit" disabled={saving}>{saving ? "Saving…" : label}</Button>
     </div>
   </form>

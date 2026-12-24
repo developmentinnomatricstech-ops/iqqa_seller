@@ -1,57 +1,193 @@
 import { useEffect, useState } from 'react'
-import { Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
-import { create, read, update } from './api'
+import { Badge, Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
+import { read, saveProductEditor } from './api'
+import ProductPhotos from './ProductPhotos'
 
 const units = ['kg', 'g', 'litre', 'ml', 'pack', 'piece']
-const emptyVariant = () => ({ key: crypto.randomUUID(), label: '', unit: 'piece', pricePaise: 0, mrpPaise: 0 })
+const freshVariant = () => ({ id: crypto.randomUUID(), label: '', unit: 'piece' })
+const inventoryKey = (storeId, variantId) => storeId + ':' + variantId
 
-export default function ProductEditor({ record, onSave, onClose }) {
-  const [taxonomy, setTaxonomy] = useState(null)
+function storeValues(variant, existing, storeId) {
+  const prices = existing ?? variant
+  return {
+    storeId, variantId: variant.id,
+    price: prices.pricePaise ? String(prices.pricePaise / 100) : '',
+    mrp: prices.mrpPaise ? String(prices.mrpPaise / 100) : '',
+    quantity: String(existing?.quantity ?? 0),
+    lowStockAt: existing?.lowStockAt ?? 5,
+    available: existing?.available ?? true,
+  }
+}
+
+function moneyInPaise(value) {
+  return /^\d{1,7}(\.\d{1,2})?$/.test(value.trim()) ? Math.round(Number(value) * 100) : 0
+}
+
+function inventoryPayload(row) {
+  const pricePaise = moneyInPaise(row.price)
+  const mrpPaise = moneyInPaise(row.mrp)
+  const quantity = Number(row.quantity)
+  if (pricePaise < 1 || pricePaise > mrpPaise || mrpPaise > 100_000_000) {
+    throw new Error('Enter a valid selling price and MRP. Selling price cannot exceed MRP.')
+  }
+  if (!/^\d+$/.test(row.quantity) || quantity > 1_000_000) throw new Error('Stock must be a whole number from 0 to 1,000,000.')
+  return { storeId: row.storeId, variantId: row.variantId, pricePaise, mrpPaise, quantity, lowStockAt: row.lowStockAt, available: row.available }
+}
+
+function includeCurrent(options, id, name) {
+  return id && !options.some((option) => option.id === id)
+    ? [...options, { id, name: (name || 'Current selection') + ' (inactive)' }]
+    : options
+}
+
+export default function ProductEditor({ record, stores, selectedStore, onSave, onClose, onSaving }) {
+  const id = record?.id
+  const [initial, setInitial] = useState(null)
   const [failure, setFailure] = useState('')
   const [attempt, retry] = useState(0)
-  const [categoryId, setCategory] = useState(record?.categoryId ?? '')
-  const [subcategoryId, setSubcategory] = useState(record?.subcategoryId ?? '')
-  const [variants, setVariants] = useState(() => record?.variants.map((item) => ({ ...item, key: item.id })) ?? [emptyVariant()])
+
   useEffect(() => {
     let active = true
-    read('taxonomy').then((value) => { if (active) setTaxonomy(value) })
+    Promise.all([read('taxonomy'), id ? read('products/' + id + '/editor') : null])
+      .then(([taxonomy, product]) => { if (active) setInitial({ taxonomy, product }) })
       .catch((error) => { if (active) setFailure(error.message) })
     return () => { active = false }
-  }, [attempt])
-  const change = (key, fields) => setVariants((current) => current.map((item) => item.key === key ? { ...item, ...fields } : item))
-  if (failure) return <div><p role="alert">{failure}</p><Button onClick={() => { setFailure(''); retry(attempt + 1) }}>Retry</Button></div>
-  if (!taxonomy) return <p role="status">Loading categories...</p>
-  if (!taxonomy.categories.length) return <p className="text-sm">No active categories. Ask Admin to publish one.</p>
+  }, [id, attempt])
 
-  return <Form onClose={onClose} onSave={async (fields) => {
-    const data = {
+  if (failure) return <div className="space-y-2"><p role="alert" className="text-red-700">{failure}</p>
+    <Button onClick={() => { setFailure(''); retry((value) => value + 1) }}>Retry</Button>
+  </div>
+  if (!initial) return <p role="status">Loading product form…</p>
+
+  return <ProductForm {...initial} stores={stores} selectedStore={selectedStore} onSave={onSave} onClose={onClose} onSaving={onSaving} />
+}
+
+function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose, onSaving }) {
+  const [draftId] = useState(() => crypto.randomUUID())
+  const [categoryId, setCategory] = useState(product?.categoryId ?? '')
+  const [subcategoryId, setSubcategory] = useState(product?.subcategoryId ?? '')
+  const [storeId, setStoreId] = useState(selectedStore?.id ?? stores[0]?.id ?? '')
+  const [variants, setVariants] = useState(() => product?.variants.length ? product.variants : [freshVariant()])
+  const [photos, setPhotos] = useState(() => (product?.images ?? []).map((image) => ({ ...image, key: image.id })))
+  const [initialInventory] = useState(() => new Map((product?.inventory ?? []).map((row) => [inventoryKey(row.storeId, row.variantId), row])))
+  const [draftStock, setDraftStock] = useState({})
+  const categories = includeCurrent(taxonomy.categories, product?.categoryId, product?.categoryName)
+  const subcategories = includeCurrent(taxonomy.subcategories.filter((row) => row.parentId === categoryId),
+    categoryId === product?.categoryId ? product?.subcategoryId : null, product?.subcategoryName)
+
+  const editVariant = (id, values) =>
+    setVariants((current) => current.map((variant) => variant.id === id ? { ...variant, ...values } : variant))
+
+  async function save(fields) {
+    const activeIds = new Set(variants.map(({ id }) => id))
+    const inventory = Object.values(draftStock).filter((row) => activeIds.has(row.variantId)).map((row) => {
+      try { return inventoryPayload(row) }
+      catch (error) {
+        const store = stores.find(({ id }) => id === row.storeId)?.store.name ?? 'Store'
+        const variant = variants.find(({ id }) => id === row.variantId)?.label.trim() || 'Default variant'
+        throw new Error(`${store} · ${variant}: ${error.message}`)
+      }
+    })
+    const labels = new Set()
+    const payload = {
+      ...(product ? { expectedUpdatedAt: product.updatedAt } : { draftId }),
       name: fields.get('name'), brand: fields.get('brand'), description: fields.get('description'),
       categoryId, subcategoryId: subcategoryId || null, available: fields.has('available'),
-      variants: variants.map(({ key, ...item }) => item),
+      variants: variants.map((variant) => {
+        const label = variant.label.trim() || (variants.length === 1 ? 'Standard' : '')
+        if (!label || labels.has(label.toLowerCase())) throw new Error('Enter a distinct pack size or label for each variant.')
+        labels.add(label.toLowerCase())
+        const pricing = variant.pricePaise ? variant : inventory.find((row) => row.variantId === variant.id)
+        if (!pricing) throw new Error(`Set a price and stock for “${label}” at a store.`)
+        return { id: variant.id, label, unit: variant.unit, pricePaise: pricing.pricePaise, mrpPaise: pricing.mrpPaise }
+      }),
+      inventory,
+      images: photos.map(({ id, key }) => id ? { id } : { uploadKey: key }),
     }
-    await (record ? update('products/' + record.id, data) : create('products', data))
-    onSave()
-  }}>
-    <Field label="Product name" name="name" maxLength={150} required defaultValue={record?.name} />
-    <Field label="Brand" name="brand" maxLength={100} defaultValue={record?.brand} />
-    <SelectField label="Category" required value={categoryId} placeholder="Choose a category" options={taxonomy.categories}
+    onSaving(true)
+    try {
+      await saveProductEditor(product?.id, payload, photos)
+      onSave()
+    } finally {
+      onSaving(false)
+    }
+  }
+
+  const resubmit = ['REJECTED', 'INACTIVE'].includes(product?.status)
+  return <Form onClose={onClose} onSave={save} lockWhileSaving
+    label={resubmit ? 'Resubmit for approval' : product ? 'Save changes' : 'Submit for approval'}
+    success={!product || resubmit ? 'Product submitted for approval' : 'Product saved'}>
+    <h3 className="font-bold sm:col-span-2">Product details</h3>
+    {!categories.length && <p className="text-sm text-muted sm:col-span-2">An admin must activate a category before you can add a product.</p>}
+    <Field label="Product name" name="name" maxLength={150} required defaultValue={product?.name} />
+    <Field label="Brand" name="brand" maxLength={100} defaultValue={product?.brand} />
+    <SelectField label="Category" required value={categoryId} placeholder="Choose a category" options={categories}
       onChange={(event) => { setCategory(event.target.value); setSubcategory('') }} />
-    <SelectField label="Subcategory" value={subcategoryId} placeholder="No subcategory"
-      options={taxonomy.subcategories.filter((row) => row.parentId === categoryId)} onChange={(event) => setSubcategory(event.target.value)} />
-    <Field label="Description" full><textarea className="control" name="description" maxLength={1500} required defaultValue={record?.description} /></Field>
-    <Checkbox label="Available in catalog" name="available" defaultChecked={record?.available ?? true} />
-    <div className="space-y-3 sm:col-span-2">
-      <p className="text-sm text-muted">Product details and images require approval. Set stock and store prices in Inventory.</p>
-      {variants.map((item) => <div key={item.key} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-2">
-        <Field label="Variant label" maxLength={80} required value={item.label} onChange={(event) => change(item.key, { label: event.target.value })} />
-        <SelectField label="Unit" options={units} value={item.unit} onChange={(event) => change(item.key, { unit: event.target.value })} />
-        <Field label="Default selling price (INR)" type="number" step="0.01" min="0.01" required
-          value={item.pricePaise ? item.pricePaise / 100 : ''} onChange={(event) => change(item.key, { pricePaise: Math.round(Number(event.target.value) * 100) })} />
-        <Field label="Default MRP (INR)" type="number" step="0.01" min="0.01" required
-          value={item.mrpPaise ? item.mrpPaise / 100 : ''} onChange={(event) => change(item.key, { mrpPaise: Math.round(Number(event.target.value) * 100) })} />
-        <Button variant="danger" disabled={variants.length === 1} onClick={() => setVariants(variants.filter((row) => row.key !== item.key))}>Remove variant</Button>
-      </div>)}
-      <Button disabled={variants.length >= 12} onClick={() => setVariants([...variants, emptyVariant()])}>Add variant</Button>
-    </div>
+    <SelectField label="Subcategory" value={subcategoryId} placeholder="No subcategory" disabled={!categoryId}
+      options={subcategories} onChange={(event) => setSubcategory(event.target.value)} />
+    <Field label="Description" full><textarea className="control" name="description" maxLength={1500} required defaultValue={product?.description} /></Field>
+    <Checkbox label="Available in catalog" name="available" defaultChecked={product?.available ?? true} />
+
+    <ProductPhotos photos={photos} onChange={setPhotos} />
+
+    <section className="space-y-3 sm:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-bold">Variants, prices and stock</h3>
+        <Button disabled={variants.length >= 12} onClick={() => setVariants((current) => [...current, freshVariant()])}>Add variant</Button>
+      </div>
+      <SelectField label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
+        value={storeId} placeholder="Choose a store" onChange={(event) => setStoreId(event.target.value)} />
+      <p className="text-sm text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
+      {!storeId && <p className="text-sm text-muted">Select a store to set prices and stock.</p>}
+      {variants.map((variant, index) => {
+        const key = inventoryKey(storeId, variant.id)
+        const saved = initialInventory.get(key)
+        const draft = draftStock[key]
+        const values = draft ?? storeValues(variant, saved, storeId)
+        const changeStock = (fields) => setDraftStock((current) => ({
+          ...current, [key]: { ...(current[key] ?? values), ...fields },
+        }))
+        return <div key={variant.id} className="space-y-3 rounded-xl border border-line p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-semibold">{variants.length === 1 ? 'Default variant' : `Variant ${index + 1}`}</h4>
+            {variants.length > 1 && <Button variant="danger"
+              onClick={() => setVariants((current) => current.filter(({ id }) => id !== variant.id))}>Remove variant</Button>}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Pack size / variant label" maxLength={80} placeholder={variants.length === 1 ? 'Standard, or 500 g' : 'e.g. 500 g'}
+              value={variant.label} required={variants.length > 1} onChange={(event) => editVariant(variant.id, { label: event.target.value })} />
+            <SelectField label="Unit" options={units} value={variant.unit} onChange={(event) => editVariant(variant.id, { unit: event.target.value })} />
+          </div>
+          {storeId && <StoreFields values={values} configured={Boolean(saved || draft)} onChange={changeStock} />}
+        </div>
+      })}
+    </section>
   </Form>
 }
+
+function StoreFields({ values, configured, onChange }) {
+  const price = moneyInPaise(values.price)
+  const mrp = moneyInPaise(values.mrp)
+  const discount = price > 0 && mrp >= price ? Math.round((mrp - price) / mrp * 100) : null
+  const quantity = Number(values.quantity)
+  const status = !configured ? 'Inventory not set' : !values.available ? 'Unavailable'
+    : quantity === 0 ? 'Out of stock' : quantity <= values.lowStockAt ? 'Low stock' : 'In stock'
+  return <>
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Field label="MRP (₹)" inputMode="decimal" value={values.mrp} onChange={(event) => onChange({ mrp: event.target.value })} />
+      <Field label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
+      <Field label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
+    </div>
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <label className="flex items-center gap-2">
+        <input className="size-4 accent-ink" type="checkbox" checked={values.available}
+          onChange={(event) => onChange({ available: event.target.checked })} />
+        Available at this store
+      </label>
+      <Badge>{status}</Badge>
+      <span className="text-muted">{discount == null ? 'Discount —' : `${discount}% discount`}</span>
+      {!configured && <Button onClick={() => onChange({})}>Add inventory</Button>}
+    </div>
+  </>
+}
+
