@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Star, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ImagePlus, Star, Trash2 } from 'lucide-react'
 import { Badge, Button, Field, ImageThumb } from '../../components/ui'
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
 const accept = imageTypes.join(',')
 const maxBytes = 4 * 1024 * 1024
+
+function ImageFilePicker({ label, multiple = false, onChange }) {
+  return <Field label={label}>
+    <span className="control relative flex items-center gap-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+      <ImagePlus size={16} className="shrink-0" aria-hidden="true" />
+      <span>{multiple ? 'Choose images' : 'Choose image'}</span>
+      <input className="absolute inset-0 size-full cursor-pointer opacity-0" type="file"
+        aria-label={label} accept={accept} multiple={multiple} onChange={onChange} />
+    </span>
+  </Field>
+}
 
 function PhotoPreview({ photo, index }) {
   const [preview, setPreview] = useState('')
@@ -54,14 +65,10 @@ export default function ProductPhotos({ photos, onChange }) {
             onChange(photos.filter((item) => item.key !== photo.key))
           }}><Trash2 size={15} /></Button>
         </div>
-        <Field label={`Replace image ${index + 1}`}>
-          <input className="control text-xs" type="file" accept={accept} onChange={(event) => choose(event, index)} />
-        </Field>
+        <ImageFilePicker label={`Replace image ${index + 1}`} onChange={(event) => choose(event, index)} />
       </div>)}
     </div>}
-    {photos.length < 6 && <Field label="Add images" full>
-      <input className="control" type="file" accept={accept} multiple onChange={choose} />
-    </Field>}
+    {photos.length < 6 && <ImageFilePicker label="Add images" multiple onChange={choose} />}
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
   </section>
 }
