@@ -4,7 +4,7 @@
   background-size: 28px 28px;
 }
 
-.coverage-map-drawing.leaflet-container { cursor: crosshair; }
+.coverage-map-drawing .coverage-map.leaflet-container { cursor: crosshair; }
 .coverage-map-vertex { display: grid; place-items: center; }
 .coverage-map-vertex span {
   width: 14px;
