@@ -187,8 +187,11 @@ export function Checkbox({ label, name, defaultChecked, value }) {
 }
 
 export function ImageThumb({ src, alt = '', className = 'size-10' }) {
+  const [failedSource, setFailedSource] = useState(null)
   return <span className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-canvas text-muted ${className}`}>
-    {src ? <img src={src} alt={alt} className="size-full object-cover" /> : <Image size={17} />}
+    {src && failedSource !== src
+      ? <img src={src} alt={alt} loading="lazy" onError={() => setFailedSource(src)} className="size-full object-cover" />
+      : <Image size={17} aria-label="Image unavailable" />}
   </span>
 }
 

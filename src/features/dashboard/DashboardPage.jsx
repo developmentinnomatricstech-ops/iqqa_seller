@@ -41,7 +41,7 @@ function StoreDashboard({ store }) {
         <PanelHeader title="Recent orders" action={<Link to="/orders" className="subtle-link">View orders</Link>} />
         <div className="divide-y divide-line px-5">
           {orders?.slice(0, 5).map((row) => <div key={row.id} className="flex justify-between gap-2 py-3">
-            <span>{row.id.slice(0, 8)}</span><Badge>{row.status.replaceAll('_', ' ')}</Badge>
+            <span>{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</span><Badge>{row.status.replaceAll('_', ' ')}</Badge>
           </div>)}
           {orders?.length === 0 && <p className="py-3 text-sm text-muted">No orders for this store.</p>}
         </div>
@@ -49,7 +49,7 @@ function StoreDashboard({ store }) {
       <section className="panel">
         <PanelHeader title="Pending pickups" action={<Link to="/pickups" className="subtle-link">View pickups</Link>} />
         <div className="divide-y divide-line px-5">
-          {pickups.slice(0, 5).map((row) => <p key={row.id} className="py-3">{row.id.slice(0, 8)}</p>)}
+          {pickups.slice(0, 5).map((row) => <p key={row.id} className="py-3">{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</p>)}
           {orders && !pickups.length && <p className="py-3 text-sm text-muted">No pickups waiting.</p>}
         </div>
       </section>
