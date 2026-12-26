@@ -15,13 +15,11 @@ import PickupsPage from './features/pickups/PickupsPage'
 import ProductsPage from './features/products/ProductsPage'
 import SettingsPage from './features/settings/SettingsPage'
 import SellerLayout from './layouts/SellerLayout'
-import { DataProvider } from './services/DataContext'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <AuthProvider>
-      <DataProvider>
         <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -43,7 +41,6 @@ createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </DataProvider>
     </AuthProvider>
   </BrowserRouter>,
 )

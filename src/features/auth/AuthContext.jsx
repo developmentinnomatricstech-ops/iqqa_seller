@@ -3,16 +3,13 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Button } from '../../components/ui'
 import { setAccessToken } from '../../services/apiClient'
-import { demoSellerId } from '../../data/mock'
-import { setDemoWorkspace } from '../../services/localData'
 import { getProfile, login, logout, readSession, registerSeller, saveProfile } from './auth.service'
 
 const AuthContext = createContext(null)
 
 function applySession(value) {
   setAccessToken(value?.accessToken)
-  setDemoWorkspace(value?.user.id)
-  return value ? { user: { ...value.user, sellerId: demoSellerId } } : null
+  return value ? { user: value.user } : null
 }
 
 export function AuthProvider({ children }) {
