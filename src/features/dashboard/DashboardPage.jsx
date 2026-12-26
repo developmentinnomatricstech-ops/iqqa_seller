@@ -1,50 +1,56 @@
-import { ArrowRight, Banknote, CircleCheck, Clock3, ShoppingBag } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Badge, PageHeader, PanelHeader } from '../../components/ui'
-import { useData } from '../../services/DataContext'
 import { money } from '../../services/format'
-import { useAuth } from '../auth/AuthContext'
-import OrderTable from '../orders/OrderTable'
-import { sellerOrders } from '../orders/orders.service'
-import { sellerPickups } from '../pickups/pickups.service'
-
-function Metric({ label, value, icon: Icon, accent }) {
-  return <div className="panel min-w-0 p-4 sm:p-[18px]">
-    <span className={`mb-3 inline-grid size-9 place-items-center rounded-lg ${accent ? 'bg-accent-soft text-[#a74b20]' : 'bg-[#f3f2ef] text-ink'}`}><Icon size={18} strokeWidth={1.8} /></span>
-    <p className="text-xs font-semibold text-muted sm:text-[13px]">{label}</p>
-    <p className="mt-1 text-xl font-bold tracking-[-0.045em] tabular-nums sm:text-[27px]">{value}</p>
-  </div>
-}
+import { listOrders } from '../orders/orders.service'
 
 export default function DashboardPage() {
-  const sellerId = useAuth().session.user.sellerId
-  const data = useData()
-  const orders = sellerOrders(data, sellerId)
-  const completed = orders.filter((order) => order.status === 'Completed')
-  const pending = orders.filter((order) => !['Completed', 'Cancelled'].includes(order.status))
-  const pickups = sellerPickups(data, sellerId).filter((order) => !order.pickupVerifiedAt)
-  const { selectedStore, seller } = useOutletContext()
-  const business = selectedStore?.store ?? seller.store
+  const { selectedStore } = useOutletContext()
+  return <StoreDashboard key={selectedStore?.id ?? ''} store={selectedStore} />
+}
+
+function StoreDashboard({ store }) {
+  const [orders, setOrders] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let active = true
+    listOrders(store?.id).then((rows) => { if (active) setOrders(rows) })
+      .catch((failure) => { if (active) setError(failure.message) })
+    return () => { active = false }
+  }, [store?.id])
+
+  const completed = orders?.filter((row) => row.orderStatus === 'DELIVERED') ?? []
+  const pickups = orders?.filter((row) => row.status === 'PACKED') ?? []
+  const sales = completed.reduce((total, row) =>
+    total + row.items.reduce((sum, item) => sum + item.pricePaise * item.quantity, 0), 0)
+  const metrics = { 'Recent orders': orders?.length, 'Completed item sales': orders && money(sales / 100),
+    'Pending pickups': orders && pickups.length, 'Completed orders': orders && completed.length }
+
   return <>
-    <PageHeader title="Dashboard" description={business.name} action={<Link className="subtle-link" to="/business"><Badge>{business.isOpen ? 'Open' : 'Closed'}</Badge></Link>} />
-    <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
-      <Metric label="Total orders" value={orders.length} icon={ShoppingBag} accent />
-      <Metric label="Sales from completed orders" value={money(completed.reduce((sum, order) => sum + order.total, 0))} icon={Banknote} />
-      <Metric label="Pending orders" value={pending.length} icon={Clock3} />
-      <Metric label="Completed orders" value={completed.length} icon={CircleCheck} />
+    <PageHeader title="Dashboard" description={store?.store.name}
+      action={<Link className="subtle-link" to="/business"><Badge>{store?.store.isOpen ? 'Open' : 'Closed'}</Badge></Link>} />
+    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+    <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {Object.entries(metrics).map(([label, value]) => <div key={label} className="panel p-4">
+        <p className="text-sm text-muted">{label}</p>
+        <p className="text-xl font-bold">{value ?? '—'}</p>
+      </div>)}
     </div>
-    <div className="grid items-start gap-4 xl:grid-cols-[1.6fr_1fr]">
-      <section className="panel min-w-0 overflow-hidden">
-        <PanelHeader title="Recent orders" action={<Link to="/orders" className="subtle-link">View orders <ArrowRight size={14} /></Link>} />
-        <OrderTable orders={orders.slice(0, 5)} pageSize={Infinity} />
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section className="panel">
+        <PanelHeader title="Recent orders" action={<Link to="/orders" className="subtle-link">View orders</Link>} />
+        <div className="divide-y divide-line px-5">
+          {orders?.slice(0, 5).map((row) => <div key={row.id} className="flex justify-between gap-2 py-3">
+            <span>{row.id.slice(0, 8)}</span><Badge>{row.status.replaceAll('_', ' ')}</Badge>
+          </div>)}
+          {orders?.length === 0 && <p className="py-3 text-sm text-muted">No orders for this store.</p>}
+        </div>
       </section>
-      <section className="panel min-w-0">
-        <PanelHeader title="Pending pickups" action={<Link to="/pickups" className="subtle-link">View pickups <ArrowRight size={14} /></Link>} />
-        <div className="divide-y divide-line border-t border-line px-5">
-          {pickups.length ? pickups.map((order) => <div key={order.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-            <div><Link className="subtle-link" to={`/pickups?order=${order.id}`}>#{order.id}</Link><p className="text-xs text-muted">{order.partner?.name || 'Awaiting partner assignment'}</p></div>
-            <Badge>Ready for pickup</Badge>
-          </div>) : <p className="py-5 text-sm text-muted">No orders are waiting for pickup.</p>}
+      <section className="panel">
+        <PanelHeader title="Pending pickups" action={<Link to="/pickups" className="subtle-link">View pickups</Link>} />
+        <div className="divide-y divide-line px-5">
+          {pickups.slice(0, 5).map((row) => <p key={row.id} className="py-3">{row.id.slice(0, 8)}</p>)}
+          {orders && !pickups.length && <p className="py-3 text-sm text-muted">No pickups waiting.</p>}
         </div>
       </section>
     </div>

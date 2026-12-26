@@ -1,67 +1,64 @@
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import toast from 'react-hot-toast'
-import { Badge, Button, Details, Dialog, Filter, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
-import { useData } from '../../services/DataContext'
-import { matches, money, timestamp } from '../../services/format'
-import { useAuth } from '../auth/AuthContext'
-import OrderTable from './OrderTable'
-import { advanceOrder, nextSellerStatus, orderStatuses, sellerOrders } from './orders.service'
+import { useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import { Badge, Button, PageHeader } from '../../components/ui'
+import { listOrders, pickupCode, prepareOrder } from './orders.service'
 
-function OrderDetail({ order, sellerId, close }) {
-  const [error, setError] = useState('')
-  const next = nextSellerStatus(order.status)
-  function advance() {
-    try {
-      advanceOrder(sellerId, order.id, order.status)
-      toast.success(next === 'Preparing' ? 'Order accepted' : 'Order marked ready for pickup')
-      setError('')
-    } catch (failure) { setError(failure.message) }
-  }
-  return <Dialog title={`Sub-order #${order.id}`} onClose={close} wide>
-    <div className="mb-4"><Badge>{order.status}</Badge></div>
-    <Details entries={[
-      ['IQQA order', order.orderId], ['Customer', order.customerName], ['Payment method', order.paymentMethod],
-      ['Placed', timestamp(order.createdAt)], ['Your order total', money(order.total)],
-    ]} />
-    <div className="my-5 overflow-hidden rounded-xl border border-line">
-      <Table rows={order.items.map((item, index) => ({ ...item, id: index }))} pageSize={Infinity} columns={[
-        { key: 'name', label: 'Product', render: (item) => <>{item.name} <span className="text-xs text-muted">· {item.unit}</span></> },
-        { key: 'quantity', label: 'Quantity' },
-        { key: 'price', label: 'Unit price', render: (item) => money(item.price) },
-        { key: 'total', label: 'Line total', render: (item) => money(item.price * item.quantity) },
-      ]} />
-    </div>
-    <h3 className="mb-2 text-sm font-bold">Status history</h3>
-    <ol className="space-y-2 border-l border-line pl-3 text-sm">
-      {[...order.history].reverse().map(({ status, at }, index) => <li key={index}>{status} <span className="text-xs text-muted">· {timestamp(at)}</span></li>)}
-    </ol>
-    {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-    {(next || order.status === 'Ready for pickup') && <div className="mt-5 flex justify-end border-t border-line pt-4">
-      {next ? <Button variant={next === 'Preparing' ? 'success' : 'primary'} onClick={advance}>{next === 'Preparing' ? 'Accept order' : 'Mark ready for pickup'}</Button>
-        : <Link className="subtle-link" to={`/pickups?order=${order.id}`}>Go to pickup verification</Link>}
-    </div>}
-  </Dialog>
+export default function OrdersPage({ pickups = false }) {
+  const { selectedStore } = useOutletContext()
+  return <StoreOrders key={selectedStore?.id ?? ''} storeId={selectedStore?.id} pickups={pickups} />
 }
 
-export default function OrdersPage() {
-  const { session } = useAuth()
-  const sellerId = session.user.sellerId
-  const data = useData()
-  const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('')
-  const orders = sellerOrders(data, sellerId)
-  const selected = orders.find((order) => order.id === params.get('order'))
-  const rows = orders.filter((order) => (!status || order.status === status) &&
-    matches(query, order.id, order.orderId, order.customerName))
+function StoreOrders({ storeId, pickups }) {
+  const [orders, setOrders] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(null)
+  const [revision, refresh] = useState(0)
+  const [code, setCode] = useState(null)
+  useEffect(() => {
+    let active = true
+    listOrders(storeId).then((rows) => { if (active) setOrders(rows) })
+      .catch((failure) => { if (active) setError(failure.message) })
+    return () => { active = false }
+  }, [storeId, revision])
+
+  async function act(row) {
+    setBusy(row.id)
+    setError('')
+    try {
+      if (pickups) setCode({ ...(await pickupCode(row.id)), id: row.id })
+      else {
+        const updated = await prepareOrder(row.id, row.status === 'NEW' ? 'PREPARING' : 'PACKED')
+        setOrders((rows) => rows.map((entry) => entry.id === updated.id ? updated : entry))
+      }
+    } catch (failure) { setError(failure.message) }
+    finally { setBusy(null) }
+  }
+
+  const rows = pickups ? orders?.filter((row) => ['PACKED', 'PICKED_UP'].includes(row.status)) : orders
   return <>
-    <PageHeader title="Orders" description="Review your sub-orders and prepare them for pickup." />
-    <section className="panel overflow-hidden">
-      <Toolbar><SearchBox value={query} onChange={setQuery} placeholder="Search order ID or customer…" />
-        <Filter label="All statuses" value={status} onChange={setStatus} options={orderStatuses} /></Toolbar>
-      <OrderTable orders={rows} resetKey={`${query}|${status}`} />
-    </section>
-    {selected && <OrderDetail key={selected.id} order={selected} sellerId={sellerId} close={() => setParams({})} />}
+    <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'} action={<Button onClick={() => {
+      setError(''); setCode(null); refresh((value) => value + 1)
+    }}>Refresh</Button>} />
+    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
+    {!rows && !error && <p role="status">Loading orders…</p>}
+    {rows?.length === 0 && <p>No orders for this store.</p>}
+    <div className="grid gap-4">
+      {rows?.map((row) => <article key={row.id} className="panel space-y-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <strong>{row.storeName} · {row.id.slice(0, 8)}</strong>
+          <Badge>{(row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status).replaceAll('_', ' ')}</Badge>
+        </div>
+        <ul className="text-sm">{row.items.map((item) => <li key={item.variantId}>
+          {item.name} · {item.label} × {item.quantity} · ₹{(item.pricePaise / 100).toFixed(2)}
+        </li>)}</ul>
+        {(pickups ? row.status === 'PACKED' : ['NEW', 'PREPARING'].includes(row.status)) &&
+          <Button variant="primary" disabled={busy !== null} onClick={() => act(row)}>
+            {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
+          </Button>}
+        {code?.id === row.id && row.status === 'PACKED' && <p role="status" className="font-semibold">
+          Pickup code {code.code} · Expires {new Date(code.expiresAt).toLocaleTimeString()}
+        </p>}
+      </article>)}
+    </div>
   </>
 }
