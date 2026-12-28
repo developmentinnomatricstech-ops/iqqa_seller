@@ -48,7 +48,7 @@ function StoreOrders({ storeId, pickups }) {
           <strong>{row.storeName}{row.orderNumber ? ` · Order #${row.orderNumber}` : ''}</strong>
           <Badge>{(row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status).replaceAll('_', ' ')}</Badge>
         </div>
-        {row.paymentStatus && <Badge>{row.paymentStatus === 'COLLECTED' ? 'COD collected' : 'COD pending'}</Badge>}
+        {row.paymentStatus && <Badge>{row.paymentMethod === 'RAZORPAY' ? 'Prepaid online' : row.paymentStatus === 'COLLECTED' ? 'COD collected' : 'COD pending'}</Badge>}
         <ul className="space-y-1 text-sm">{row.items.map((item) => <li key={item.variantId} className="flex items-center gap-2">
           <ImageThumb src={item.image} alt={item.name} />
           {item.name} · {item.label} × {item.quantity} · ₹{(item.pricePaise / 100).toFixed(2)}
