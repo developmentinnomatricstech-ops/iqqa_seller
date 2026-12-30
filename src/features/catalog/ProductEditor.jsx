@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
-import { read, saveProductEditor } from './api'
+import { getSellerCommission, inr, read, saveProductEditor } from './api'
 import ProductPhotos from './ProductPhotos'
 
 const units = ['kg', 'g', 'litre', 'ml', 'pack', 'piece']
@@ -45,6 +45,9 @@ export default function ProductEditor({ record, stores, selectedStore, onSave, o
   const [initial, setInitial] = useState(null)
   const [failure, setFailure] = useState('')
   const [attempt, retry] = useState(0)
+  const [commissionBps, setCommissionBps] = useState(null)
+  const [commissionError, setCommissionError] = useState(false)
+  const [commissionAttempt, retryCommission] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -54,15 +57,25 @@ export default function ProductEditor({ record, stores, selectedStore, onSave, o
     return () => { active = false }
   }, [id, attempt])
 
+  useEffect(() => {
+    let active = true
+    getSellerCommission()
+      .then((result) => { if (active) { setCommissionBps(result.commissionBps); setCommissionError(false) } })
+      .catch(() => { if (active) { setCommissionBps(null); setCommissionError(true) } })
+    return () => { active = false }
+  }, [id, commissionAttempt])
+
   if (failure) return <div className="space-y-2"><p role="alert" className="text-red-700">{failure}</p>
     <Button onClick={() => { setFailure(''); retry((value) => value + 1) }}>Retry</Button>
   </div>
   if (!initial) return <p role="status">Loading product form…</p>
 
-  return <ProductForm {...initial} stores={stores} selectedStore={selectedStore} onSave={onSave} onClose={onClose} onSaving={onSaving} />
+  return <ProductForm {...initial} commissionBps={commissionBps} commissionError={commissionError}
+    onRetryCommission={() => { setCommissionError(false); retryCommission((value) => value + 1) }} stores={stores} selectedStore={selectedStore} onSave={onSave} onClose={onClose} onSaving={onSaving} />
 }
 
-function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose, onSaving }) {
+function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose, onSaving,
+  commissionBps, commissionError, onRetryCommission }) {
   const [draftId] = useState(() => crypto.randomUUID())
   const [categoryId, setCategory] = useState(product?.categoryId ?? '')
   const [subcategoryId, setSubcategory] = useState(product?.subcategoryId ?? '')
@@ -138,6 +151,10 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
       <SelectField label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
         value={storeId} placeholder="Choose a store" onChange={(event) => setStoreId(event.target.value)} />
       <p className="text-sm text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
+      {commissionError ? <div className="flex flex-wrap items-center gap-2 text-sm">
+        <p role="alert">Commission estimates are unavailable.</p>
+        <Button onClick={onRetryCommission}>Retry commission</Button>
+      </div> : commissionBps == null && <p role="status" className="text-sm text-muted">Loading commission rate…</p>}
       {!storeId && <p className="text-sm text-muted">Select a store to set prices and stock.</p>}
       {variants.map((variant, index) => {
         const key = inventoryKey(storeId, variant.id)
@@ -158,15 +175,16 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
               value={variant.label} required={variants.length > 1} onChange={(event) => editVariant(variant.id, { label: event.target.value })} />
             <SelectField label="Unit" options={units} value={variant.unit} onChange={(event) => editVariant(variant.id, { unit: event.target.value })} />
           </div>
-          {storeId && <StoreFields values={values} configured={Boolean(saved || draft)} onChange={changeStock} />}
+          {storeId && <StoreFields values={values} configured={Boolean(saved || draft)} onChange={changeStock} commissionBps={commissionBps} />}
         </div>
       })}
     </section>
   </Form>
 }
 
-function StoreFields({ values, configured, onChange }) {
+function StoreFields({ values, configured, onChange, commissionBps }) {
   const price = moneyInPaise(values.price)
+  const commission = commissionBps == null || price < 1 ? null : Math.floor((price * commissionBps + 5000) / 10000)
   const mrp = moneyInPaise(values.mrp)
   const discount = price > 0 && mrp >= price ? Math.round((mrp - price) / mrp * 100) : null
   const quantity = Number(values.quantity)
@@ -178,6 +196,11 @@ function StoreFields({ values, configured, onChange }) {
       <Field label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
       <Field label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
     </div>
+    {commission != null && <dl className="grid gap-2 rounded-lg border border-line p-3 text-sm sm:grid-cols-3">
+      <div><dt>Selling price</dt><dd className="font-semibold">{inr(price)}</dd></div>
+      <div><dt>IQQA commission ({commissionBps / 100}%)</dt><dd className="font-semibold">{inr(commission)}</dd></div>
+      <div><dt>Estimated seller earnings</dt><dd className="font-semibold">{inr(price - commission)}</dd></div>
+    </dl>}
     <div className="flex flex-wrap items-center gap-3 text-sm">
       <label className="flex items-center gap-2">
         <input className="size-4 accent-ink" type="checkbox" checked={values.available}

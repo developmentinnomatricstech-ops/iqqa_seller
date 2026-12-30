@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Badge, Button, ImageThumb, PageHeader } from '../../components/ui'
 import { listOrders, pickupCode, prepareOrder } from './orders.service'
+import { inr } from '../catalog/api'
 
 export default function OrdersPage({ pickups = false }) {
   const { selectedStore } = useOutletContext()
@@ -53,6 +54,15 @@ function StoreOrders({ storeId, pickups }) {
           <ImageThumb src={item.image} alt={item.name} />
           {item.name} · {item.label} × {item.quantity} · ₹{(item.pricePaise / 100).toFixed(2)}
         </li>)}</ul>
+        {!pickups && row.items.some((item) => item.earnings) && <div className="space-y-1 rounded-lg border border-line p-3 text-sm">
+          <p className="font-semibold">Seller earnings</p>
+          {row.items.filter((item) => item.earnings).map((item) => <p key={item.variantId}>
+            {item.name} · {item.label} · Commission ({item.earnings.commissionBps / 100}%): {inr(item.earnings.commissionPaise)}
+            {' · Net at placement: ' + inr(item.earnings.sellerNetPaise)}
+          </p>)}
+          <p>{row.items.some((item) => item.earnings?.status === 'REFUND_HOLD') ? 'Earnings on hold for refund review.'
+            : 'Eligible earnings: ' + inr(row.items.reduce((total, item) => total + (item.earnings?.eligiblePaise ?? 0), 0))}</p>
+        </div>}
         {(pickups ? row.status === 'PACKED' : ['NEW', 'PREPARING'].includes(row.status)) &&
           <Button variant="primary" disabled={busy !== null} onClick={() => act(row)}>
             {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
