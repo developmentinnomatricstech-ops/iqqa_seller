@@ -36,7 +36,7 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
       </div>
     </Toolbar>
     {failure ? <div className="p-6">
-      <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{failure}</p>
+      <p role="alert" className="alert-error mb-3">{failure}</p>
       <Button onClick={() => retry(attempt + 1)}>Retry</Button>
     </div> :
       result ? <>

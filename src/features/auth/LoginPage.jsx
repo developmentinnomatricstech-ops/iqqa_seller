@@ -1,6 +1,7 @@
 import { ArrowRight, LockKeyhole } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Field, Form } from '../../components/ui'
+import { ThemeToggle } from '../../services/ThemeContext'
 import { SessionStatus, useAuth } from './AuthContext'
 
 export default function LoginPage() {
@@ -11,7 +12,8 @@ export default function LoginPage() {
   if (auth.loading || auth.error) return <SessionStatus {...auth} />
   if (session) return <Navigate replace to={destination || '/'} />
 
-  return <main className="grid min-h-dvh place-items-center bg-white p-5">
+  return <main className="relative grid min-h-dvh place-items-center bg-page p-5">
+    <ThemeToggle className="fixed right-4 top-4" />
     <div className="panel w-full max-w-md border-t-4 border-t-accent p-7 sm:p-9">
       <div className="mb-7 flex items-center gap-3 border-b border-line pb-5">
         <img className="size-11 rounded-xl ring-1 ring-line" src="/images/iqqa-logo.png" alt="IQQA" />

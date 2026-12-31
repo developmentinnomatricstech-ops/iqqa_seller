@@ -57,7 +57,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
         onChange={(event) => onChange({ ...value, radiusKm: event.target.value === '' ? '' : Number(event.target.value) })} />
       {locate && <Button className="self-end" onClick={useLocation} disabled={locating || !!draft}><Crosshair size={16} />{locating ? 'Finding location...' : 'Use current location'}</Button>}
     </div>
-    {locationError && <p role="alert" className="text-sm text-red-700">{locationError}</p>}
+    {locationError && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{locationError}</p>}
     <p className="text-xs text-muted">{draft ? 'Click to add vertices. Drag an existing vertex to reposition it.' : 'Click the map or drag the pin to mark the exact shop location.'}</p>
     <div className="overflow-hidden rounded-xl border border-line shadow-xs">
       <CoverageMap coverage={mapCoverage} draft={draft} onCenterChange={setCenter}
@@ -86,7 +86,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
         <Button onClick={() => start(null)}>Cancel area</Button>
         <Button variant="primary" onClick={saveArea} disabled={!draft.name.trim() || draft.points.length < 3}>Save area</Button>
       </div>
-    </div> : exclusions.length ? <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+    </div> : exclusions.length ? <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
       {exclusions.map((area) => <li key={area.id} className="flex items-center justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-canvas/50">
         <span className="break-all text-sm font-medium text-ink">{area.name}</span><div className="flex gap-1.5">
           <Button className="min-h-8 p-1.5" aria-label={'Edit ' + area.name} variant="ghost" onClick={() => start(area)}><Pencil size={15} /></Button>

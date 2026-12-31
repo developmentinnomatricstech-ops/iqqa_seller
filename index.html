@@ -6,6 +6,16 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/images/iqqa-logo.png" />
     <title>IQQA Seller</title>
+    <script>
+      try {
+        if (localStorage.getItem('iqqa-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#0a0a0a');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

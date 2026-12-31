@@ -69,6 +69,6 @@ export default function ProductPhotos({ photos, onChange }) {
       </div>)}
     </div>}
     {photos.length < 6 && <ImageFilePicker label="Add images" multiple onChange={choose} />}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
   </section>
 }

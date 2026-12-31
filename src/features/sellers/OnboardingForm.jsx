@@ -47,10 +47,10 @@ export default function OnboardingForm({ record, onDone }) {
     <ol aria-label="Application steps" className="mb-6 flex flex-wrap gap-2 border-b border-line pb-5">
       {steps.map((heading, index) => {
         const tone = step === index
-          ? 'bg-ink text-white shadow-xs'
+          ? 'bg-ink text-page shadow-xs'
           : index < step
-            ? 'bg-accent-soft text-[#b8460b] ring-1 ring-inset ring-accent/30'
-            : 'border border-line bg-white text-muted'
+            ? 'bg-accent-soft text-accent-text ring-1 ring-inset ring-accent/30'
+            : 'border border-line bg-surface text-muted'
         return <li key={heading} aria-current={step === index ? 'step' : undefined}>
           <span className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold ${tone}`}>
             {index + 1 + '. ' + heading}

@@ -41,7 +41,7 @@ function StoreOrders({ storeId, pickups }) {
     <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'} action={<Button onClick={() => {
       setError(''); setCode(null); refresh((value) => value + 1)
     }}><RefreshCw size={15} aria-hidden="true" /> Refresh</Button>} />
-    {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="alert-error mb-4">{error}</p>}
     {!rows && !error && <div role="status" className="panel flex items-center justify-center gap-2.5 px-6 py-14 text-sm text-muted">
       <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading orders…
     </div>}
@@ -79,7 +79,7 @@ function StoreOrders({ storeId, pickups }) {
               <span className="font-semibold text-ink">{item.name} · {item.label}</span> · Commission ({item.earnings.commissionBps / 100}%): {inr(item.earnings.commissionPaise)}
               {' · Net at placement: ' + inr(item.earnings.sellerNetPaise)}
             </p>)}
-            <p className="pt-1 text-xs font-semibold tabular-nums text-[#b8460b]">{row.items.some((item) => item.earnings?.status === 'REFUND_HOLD') ? 'Earnings on hold for refund review.'
+            <p className="pt-1 text-xs font-semibold tabular-nums text-accent-text">{row.items.some((item) => item.earnings?.status === 'REFUND_HOLD') ? 'Earnings on hold for refund review.'
               : 'Eligible earnings: ' + inr(row.items.reduce((total, item) => total + (item.earnings?.eligiblePaise ?? 0), 0))}</p>
           </div>}
           {(showAction || showCode) && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/30 px-5 py-3.5">
@@ -87,7 +87,7 @@ function StoreOrders({ storeId, pickups }) {
               {busy === row.id && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
               {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
             </Button>}
-            {showCode && <p role="status" className="inline-flex items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3.5 py-2 text-sm font-semibold tabular-nums text-[#b8460b]">
+            {showCode && <p role="status" className="inline-flex items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3.5 py-2 text-sm font-semibold tabular-nums text-accent-text">
               <KeyRound size={15} className="text-accent" aria-hidden="true" />
               Pickup code {code.code} · Expires {new Date(code.expiresAt).toLocaleTimeString()}
             </p>}

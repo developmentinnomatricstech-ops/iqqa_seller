@@ -3,10 +3,11 @@ import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store, X } f
 import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
+import { ThemeToggle } from '../services/ThemeContext'
 import { navigation } from './navigation'
 
 function Sidebar({ collapsed = false, onNavigate }) {
-  return <div className="flex h-full flex-col bg-white">
+  return <div className="flex h-full flex-col bg-surface">
     <NavLink to="/" onClick={onNavigate} className={`flex h-[68px] shrink-0 items-center gap-3 border-b border-line ${collapsed ? 'justify-center px-2' : 'px-5'}`}>
       <img src="/images/iqqa-logo.png" alt="IQQA" className="size-9 shrink-0 rounded-[9px] ring-1 ring-line" />
       {!collapsed && <div className="min-w-0">
@@ -19,7 +20,7 @@ function Sidebar({ collapsed = false, onNavigate }) {
         {collapsed ? <div className="mx-2 mb-2.5 border-t border-line" /> : <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{group.title}</p>}
         <div className="space-y-1">
           {group.items.map(({ path, name, icon: Icon }) => <NavLink key={path} to={path} end onClick={onNavigate} title={collapsed ? name : undefined}
-            className={({ isActive }) => `flex min-h-9.5 items-center gap-3 rounded-xl text-[13px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3 py-2'} ${isActive ? 'bg-ink font-semibold text-white shadow-xs' : 'font-medium text-muted hover:bg-canvas hover:text-ink'}`}>
+            className={({ isActive }) => `flex min-h-9.5 items-center gap-3 rounded-xl text-[13px] transition-all ${collapsed ? 'justify-center px-2' : 'px-3 py-2'} ${isActive ? 'bg-ink font-semibold text-page shadow-xs' : 'font-medium text-muted hover:bg-canvas hover:text-ink'}`}>
             {({ isActive }) => <>
               <Icon size={17} strokeWidth={isActive ? 2.1 : 1.8} className={`shrink-0 ${isActive ? 'text-accent' : ''}`} aria-hidden="true" />
               {collapsed ? <span className="sr-only">{name}</span> : <span className="truncate">{name}</span>}
@@ -28,7 +29,7 @@ function Sidebar({ collapsed = false, onNavigate }) {
         </div>
       </div>)}
     </nav>
-    {!collapsed && <div className="border-t border-line bg-white px-5 py-3.5 text-[11px] font-medium text-muted">IQQA · Seller workspace</div>}
+    {!collapsed && <div className="border-t border-line bg-surface px-5 py-3.5 text-[11px] font-medium text-muted">IQQA · Seller workspace</div>}
   </div>
 }
 
@@ -41,17 +42,17 @@ export default function SellerLayout() {
   const initials = account.name.split(/\s+/).slice(0, 2).map((name) => name[0]).join('').toUpperCase()
   const { pathname } = useLocation()
   const page = navigation.flatMap((group) => group.items).find((item) => item.path === pathname)
-  return <div className="min-h-dvh bg-white lg:flex">
-    <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-white transition-[width] duration-200 lg:block ${collapsed ? 'w-[68px]' : 'w-[244px]'}`}><Sidebar collapsed={collapsed} /></aside>
+  return <div className="min-h-dvh bg-page lg:flex">
+    <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:block ${collapsed ? 'w-[68px]' : 'w-[244px]'}`}><Sidebar collapsed={collapsed} /></aside>
     {mobileOpen && <div className="fixed inset-0 z-30 lg:hidden">
-      <button aria-label="Close navigation" className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onClick={() => setMobileOpen(false)} />
+      <button aria-label="Close navigation" className="absolute inset-0 bg-black/50 backdrop-blur-[1px]" onClick={() => setMobileOpen(false)} />
       <aside className="absolute inset-y-0 w-[256px] shadow-2xl">
         <Button variant="ghost" aria-label="Close menu" className="absolute right-2.5 top-4 z-10 min-h-8 p-1.5" onClick={() => setMobileOpen(false)}><X size={18} /></Button>
         <Sidebar onNavigate={() => setMobileOpen(false)} />
       </aside>
     </div>}
-    <div className="flex min-w-0 flex-1 flex-col bg-white">
-      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-3 border-b border-line border-t-2 border-t-accent bg-white/95 px-4 backdrop-blur-sm sm:px-7">
+    <div className="flex min-w-0 flex-1 flex-col bg-page">
+      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-3 border-b border-line border-t-2 border-t-accent bg-surface/95 px-4 backdrop-blur-sm sm:px-7">
         <div className="flex min-w-0 items-center gap-2 text-sm sm:gap-2.5">
           <Button variant="ghost" aria-label="Open navigation" aria-expanded={mobileOpen} className="min-h-9 p-2 lg:hidden" onClick={() => setMobileOpen(true)}><Menu size={18} /></Button>
           <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden min-h-9 p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
@@ -70,6 +71,7 @@ export default function SellerLayout() {
               {sellerAccess.stores.map((store) => <option key={store.id} value={store.id}>{store.store.name}</option>)}
             </select>
           </div>
+          <ThemeToggle />
           <div className="hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
           <div className="flex items-center gap-2.5">
             <div className="grid size-8.5 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-white shadow-xs">{initials}</div>

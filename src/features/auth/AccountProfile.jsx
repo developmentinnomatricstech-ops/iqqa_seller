@@ -18,7 +18,7 @@ export default function AccountProfile() {
 
   return <section className="panel p-6">
     {error ? <>
-      <p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+      <p role="alert" className="alert-error mb-3">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>
     </> : !profile ? <div role="status" className="flex items-center gap-2 text-sm text-muted">
       <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading profile…

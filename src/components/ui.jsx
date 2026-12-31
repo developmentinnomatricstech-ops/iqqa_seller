@@ -3,11 +3,11 @@ import { ChevronLeft, ChevronRight, Image, Inbox, Loader2, Search, X } from 'luc
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-ink text-white shadow-xs hover:bg-black',
-  secondary: 'border border-line bg-white text-ink shadow-xs hover:border-ink/30 hover:bg-canvas',
+  primary: 'bg-ink text-page shadow-xs hover:opacity-90',
+  secondary: 'border border-line bg-surface text-ink shadow-xs hover:border-ink/30 hover:bg-canvas',
   danger: 'bg-red-700 text-white shadow-xs hover:bg-red-800',
   success: 'bg-green-700 text-white shadow-xs hover:bg-green-800',
-  ghost: 'border border-line bg-white text-muted hover:border-ink/30 hover:bg-canvas hover:text-ink',
+  ghost: 'border border-line bg-surface text-muted hover:border-ink/30 hover:bg-canvas hover:text-ink',
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
@@ -42,11 +42,11 @@ const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
 export function Badge({ children, dot = true }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
-  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b]'
-    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e]'
-      : matches(attention) ? 'bg-accent-soft text-[#b8460b]'
-        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029]'
-          : 'bg-[#f4f4f4] text-[#4a4a4a]'
+  const tone = matches(success) ? 'bg-[#eaf5ed] text-[#28603b] dark:bg-[#132a1b] dark:text-[#6ee79c]'
+    : matches(warning) ? 'bg-[#fff4dd] text-[#80561e] dark:bg-[#2c210b] dark:text-[#fbbf24]'
+      : matches(attention) ? 'bg-accent-soft text-accent-text'
+        : matches(danger) ? 'bg-[#fceceb] text-[#9d3029] dark:bg-[#2e1211] dark:text-[#fca5a5]'
+          : 'bg-[#f4f4f4] text-[#4a4a4a] dark:bg-[#222222] dark:text-[#d4d4d4]'
   return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ring-current/12 ${tone}`}>
     {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
@@ -121,8 +121,8 @@ export function Dialog({ title, onClose, children, wide = false }) {
     return () => { if (element.open) element.close() }
   }, [])
   return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto rounded-2xl border border-line bg-white text-ink shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-white px-6 py-4">
+    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto rounded-2xl border border-line bg-surface text-ink shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
       <h2 className="text-lg font-bold tracking-tight">{title}</h2>
       <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="min-h-8 p-1.5"><X size={18} /></Button>
     </div>
@@ -134,7 +134,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', onClose, onCo
   const [error, setError] = useState('')
   return <Dialog title={title} onClose={onClose}>
     <p className="text-sm text-muted">{message}</p>
-    {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">{error}</p>}
     <div className="mt-5 flex justify-end gap-2">
       <Button onClick={onClose}>Cancel</Button>
       <Button variant="danger" onClick={() => {
@@ -159,7 +159,7 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }}>
     <fieldset disabled={lockWhileSaving && saving} className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">{children}</fieldset>
-    {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="alert-error mt-4">{error}</p>}
     <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
       {onClose && <Button onClick={onClose} disabled={lockWhileSaving && saving}>Cancel</Button>}
       <Button variant={submitVariant} type="submit" disabled={saving}>

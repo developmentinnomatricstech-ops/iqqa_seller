@@ -44,6 +44,6 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
         <input className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label={`Upload ${label.toLowerCase()}`} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={multiple} onChange={upload} disabled={reading} />
       </label>
     </div>
-    {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">{error}</p>}
   </div>
 }

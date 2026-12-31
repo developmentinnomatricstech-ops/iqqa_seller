@@ -28,11 +28,11 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
       const file = files.find((item) => item.purpose === purpose)
       return <div key={purpose} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas/40 p-3.5 transition-colors hover:bg-canvas/70">
         <div className="text-sm font-semibold text-ink">{fileNames[purpose]}
-          {required.includes(purpose) && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-[#b8460b]">Required</span>}
+          {required.includes(purpose) && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent-text">Required</span>}
           <p className="mt-0.5 text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {onUpload && <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="max-w-52 text-xs text-muted file:mr-2.5 file:rounded-lg file:border file:border-line file:bg-white file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-canvas" disabled={!!busy}
+          {onUpload && <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="max-w-52 text-xs text-muted file:mr-2.5 file:rounded-lg file:border file:border-line file:bg-surface file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-canvas" disabled={!!busy}
             accept={isStoreImage(purpose) ? 'image/jpeg,image/png' : 'image/jpeg,image/png,application/pdf'}
             onChange={(event) => {
               const selected = event.target.files[0]
@@ -50,7 +50,7 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
       </div>
     })}
     {busy && <p role="status" className="text-sm text-muted">Working on {fileNames[busy]}...</p>}
-    {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="alert-error">{error}</p>}
     {preview && <div className="rounded-xl border border-line bg-canvas/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a className="subtle-link" href={preview.url} target="_blank" rel="noopener noreferrer">Open {preview.name}</a>

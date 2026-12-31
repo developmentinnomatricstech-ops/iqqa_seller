@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, Button, PageHeader } from '../../components/ui'
+import { ThemeToggle } from '../../services/ThemeContext'
 import { useAuth } from '../auth/AuthContext'
 import OnboardingForm from './OnboardingForm'
 import { getSeller } from './sellers.service'
@@ -34,11 +35,11 @@ export default function OnboardingPage() {
     (record.status === 'PENDING' && record.submittedAt))
   return <main className="mx-auto max-w-5xl px-4 py-7 sm:px-7">
     <PageHeader title="Seller onboarding" description="Set up your shop and submit it for manual review."
-      action={<Button onClick={signOut}>Log out</Button>} />
+      action={<><ThemeToggle /><Button onClick={signOut}>Log out</Button></>} />
     {loading ? <div role="status" className="panel flex items-center justify-center gap-2.5 p-10 text-sm text-muted">
       <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading your application...
     </div> :
-      error ? <div className="panel p-6"><p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+      error ? <div className="panel p-6"><p role="alert" className="alert-error mb-3">{error}</p>
         <Button onClick={() => load()}>Try again</Button></div> :
       <>
         {(locked || record.status === 'REJECTED') && <section className="panel mb-5 space-y-3 p-6">

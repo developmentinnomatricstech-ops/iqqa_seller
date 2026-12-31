@@ -35,7 +35,7 @@ export default function StoreFields({ store, onChange }) {
       checked={store.isOpen} onChange={(event) => onChange({ ...store, isOpen: event.target.checked })} /> Shop open</label>
     <section className="border-t border-line pt-5 sm:col-span-2">
       <h3 className="mb-3 text-base font-bold tracking-tight text-ink">Operating hours</h3>
-      <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+      <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
         {store.hours.map((entry, index) => <div key={entry.day}
           className="grid grid-cols-2 items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-canvas/50 sm:grid-cols-[140px_1fr_1fr_auto]">
           <span className="col-span-2 text-sm font-semibold text-ink sm:col-span-1">{entry.day}</span>

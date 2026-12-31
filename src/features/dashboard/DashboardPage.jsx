@@ -34,14 +34,14 @@ function StoreDashboard({ store }) {
   return <>
     <PageHeader title="Dashboard" description={store?.store.name}
       action={<Link className="subtle-link" to="/business"><Badge>{store?.store.isOpen ? 'Open' : 'Closed'}</Badge></Link>} />
-    {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="alert-error mb-4">{error}</p>}
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {metrics.map(({ label, value, icon: Icon, highlight }) => <div key={label} className="panel flex items-start justify-between gap-3 p-5 transition-shadow hover:shadow-md">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
           <p className="mt-2 truncate text-2xl font-bold tracking-tight tabular-nums text-ink">{value ?? '—'}</p>
         </div>
-        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${highlight ? 'border-accent bg-accent text-white shadow-xs' : 'border-ink bg-ink text-white shadow-xs'}`}>
+        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${highlight ? 'border-accent bg-accent text-white shadow-xs' : 'border-ink bg-ink text-page shadow-xs'}`}>
           <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
         </span>
       </div>)}

@@ -101,7 +101,7 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, 
       aria-label="Map showing shop location, delivery radius and excluded areas" />
     <Button className="absolute right-3 top-3 z-[900] p-2 shadow-sm" title="Fit delivery radius" aria-label="Fit delivery radius"
       onClick={() => fitCoverage(map.current, center, radiusKm)}><LocateFixed size={17} /></Button>
-    {tileError && <p className="absolute bottom-6 left-2 z-[800] rounded bg-white/95 px-2 py-1 text-xs text-muted" role="status">
+    {tileError && <p className="absolute bottom-6 left-2 z-[800] rounded bg-surface/95 px-2 py-1 text-xs text-muted" role="status">
       Some map tiles could not load. Coverage overlays are still available.
     </p>}
   </div>

@@ -66,7 +66,7 @@ export default function ProductEditor({ record, stores, selectedStore, onSave, o
     return () => { active = false }
   }, [id, commissionAttempt])
 
-  if (failure) return <div className="space-y-3"><p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{failure}</p>
+  if (failure) return <div className="space-y-3"><p role="alert" className="alert-error">{failure}</p>
     <Button onClick={() => { setFailure(''); retry((value) => value + 1) }}>Retry</Button>
   </div>
   if (!initial) return <div role="status" className="flex items-center justify-center gap-2.5 py-10 text-sm text-muted">
@@ -168,7 +168,7 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
           ...current, [key]: { ...(current[key] ?? values), ...fields },
         }))
         return <div key={variant.id} className="overflow-hidden rounded-xl border border-line bg-canvas/40">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2.5">
             <h4 className="text-sm font-semibold text-ink">{variants.length === 1 ? 'Default variant' : `Variant ${index + 1}`}</h4>
             {variants.length > 1 && <Button variant="danger" className="min-h-8 px-2.5 py-1 text-xs"
               onClick={() => setVariants((current) => current.filter(({ id }) => id !== variant.id))}><Trash2 size={13} aria-hidden="true" /> Remove variant</Button>}
@@ -201,12 +201,12 @@ function StoreFields({ values, configured, onChange, commissionBps }) {
       <Field label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
       <Field label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
     </div>
-    {commission != null && <dl className="grid gap-3 rounded-xl border border-line bg-white p-3.5 text-sm sm:grid-cols-3">
+    {commission != null && <dl className="grid gap-3 rounded-xl border border-line bg-surface p-3.5 text-sm sm:grid-cols-3">
       <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Selling price</dt><dd className="mt-0.5 font-semibold tabular-nums text-ink">{inr(price)}</dd></div>
       <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">IQQA commission ({commissionBps / 100}%)</dt><dd className="mt-0.5 font-semibold tabular-nums text-ink">{inr(commission)}</dd></div>
-      <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Estimated seller earnings</dt><dd className="mt-0.5 font-semibold tabular-nums text-[#b8460b]">{inr(price - commission)}</dd></div>
+      <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Estimated seller earnings</dt><dd className="mt-0.5 font-semibold tabular-nums text-accent-text">{inr(price - commission)}</dd></div>
     </dl>}
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm">
       <label className="flex items-center gap-2 font-medium text-ink">
         <input className="size-4 accent-accent" type="checkbox" checked={values.available}
           onChange={(event) => onChange({ available: event.target.checked })} />

@@ -15,12 +15,21 @@ import PickupsPage from './features/pickups/PickupsPage'
 import ProductsPage from './features/products/ProductsPage'
 import SettingsPage from './features/settings/SettingsPage'
 import SellerLayout from './layouts/SellerLayout'
+import { ThemeProvider } from './services/ThemeContext'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <AuthProvider>
-        <Toaster position="top-right" toastOptions={{ duration: 2800 }} />
+    <ThemeProvider>
+      <AuthProvider>
+        <Toaster position="top-right" toastOptions={{
+          duration: 2800,
+          style: {
+            background: 'var(--bg-surface)',
+            color: 'var(--text-ink)',
+            border: '1px solid var(--border-line)',
+          },
+        }} />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegistrationPage />} />
@@ -41,6 +50,7 @@ createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   </BrowserRouter>,
 )

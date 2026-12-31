@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router-dom'
 import { Field, Form } from '../../components/ui'
+import { ThemeToggle } from '../../services/ThemeContext'
 import { SessionStatus, useAuth } from '../auth/AuthContext'
 
 export default function RegistrationPage() {
@@ -7,7 +8,8 @@ export default function RegistrationPage() {
   if (auth.loading || auth.error) return <SessionStatus {...auth} />
   if (auth.session) return <Navigate to="/onboarding" replace />
 
-  return <main className="grid min-h-dvh place-items-center bg-white p-5">
+  return <main className="relative grid min-h-dvh place-items-center bg-page p-5">
+    <ThemeToggle className="fixed right-4 top-4" />
     <section className="panel w-full max-w-lg border-t-4 border-t-accent p-7 sm:p-9">
       <img className="mb-5 size-11 rounded-xl ring-1 ring-line" src="/images/iqqa-logo.png" alt="IQQA" />
       <h1 className="text-2xl font-bold tracking-tight text-ink">Create a seller account</h1>
