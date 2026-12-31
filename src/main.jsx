@@ -16,6 +16,7 @@ import PickupsPage from './features/pickups/PickupsPage'
 import ProductsPage from './features/products/ProductsPage'
 import SettingsPage from './features/settings/SettingsPage'
 import SellerLayout from './layouts/SellerLayout'
+import OfflineNotice from './components/OfflineNotice'
 import { ThemeProvider } from './services/ThemeContext'
 import './index.css'
 
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <ThemeProvider>
       <AuthProvider>
+        <OfflineNotice />
         <Toaster position="top-right" toastOptions={{
           duration: 2800,
           style: {
