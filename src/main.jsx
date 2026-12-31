@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, ProtectedRoute } from './features/auth/AuthContext'
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage'
 import LoginPage from './features/auth/LoginPage'
 import BusinessPage from './features/business/BusinessPage'
 import CoveragePage from './features/coverage/CoveragePage'
@@ -10,6 +11,7 @@ import RegistrationPage from './features/sellers/RegistrationPage'
 import OnboardingPage from './features/sellers/OnboardingPage'
 
 import DashboardPage from './features/dashboard/DashboardPage'
+import BankDetailsPage from './features/catalog/BankDetailsPage'
 import HistoryPage from './features/history/HistoryPage'
 import OrdersPage from './features/orders/OrdersPage'
 import PickupsPage from './features/pickups/PickupsPage'
@@ -35,6 +37,7 @@ createRoot(document.getElementById('root')).render(
         }} />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/register" element={<RegistrationPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="onboarding" element={<OnboardingPage />} />
@@ -48,6 +51,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="coverage" element={<CoveragePage />} />
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="business" element={<BusinessPage />} />
+                <Route path="bank" element={<BankDetailsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               </Route>
             </Route>

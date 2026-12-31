@@ -1,17 +1,17 @@
 import { useState } from 'react'
-import { Camera, CheckCircle2, Eye, FileText, IdCard, Image, Loader2, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { Camera, CheckCircle2, Eye, FileText, IdCard, Loader2, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { LoadingProgressBar } from '../../components/Skeletons'
 import { Button } from '../../components/ui'
 
 export const fileNames = {
-  LOGO: 'Store logo', STORE_PHOTO: 'Store photo', GST_CERTIFICATE: 'GST certificate',
-  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Aadhaar photo', ALTERNATIVE_ID: 'Alternative identity document',
+  STORE_PHOTO: 'Store photo', GST_CERTIFICATE: 'GST certificate',
+  PAN_CARD: 'PAN card', MASKED_AADHAAR: 'Aadhaar photo',
 }
 const fileIcons = {
-  LOGO: Image, STORE_PHOTO: Camera, GST_CERTIFICATE: FileText,
-  PAN_CARD: IdCard, MASKED_AADHAAR: ShieldCheck, ALTERNATIVE_ID: FileText,
+  STORE_PHOTO: Camera, GST_CERTIFICATE: FileText,
+  PAN_CARD: IdCard, MASKED_AADHAAR: ShieldCheck,
 }
-export const isStoreImage = (type) => type === 'LOGO' || type === 'STORE_PHOTO'
+export const isStoreImage = (type) => type === 'STORE_PHOTO'
 
 export default function FileList({ files, onPreview, onUpload, onDelete, required = [], onBusy = () => { } }) {
   const [error, setError] = useState('')
@@ -26,7 +26,8 @@ export default function FileList({ files, onPreview, onUpload, onDelete, require
     catch (failure) { setError(failure.message) }
     finally { setBusy(null); onBusy(false) }
   }
-  const types = (onUpload ? Object.keys(fileNames) : files.map(({ purpose }) => purpose)).filter((purpose) => purpose !== 'LOGO')
+  const types = (onUpload ? Object.keys(fileNames) : files.map(({ purpose }) => purpose))
+    .filter((purpose) => purpose in fileNames)
   if (!types.length) return <p className="text-sm text-muted">No files uploaded.</p>
 
   return <div className="space-y-3">
@@ -45,7 +46,7 @@ export default function FileList({ files, onPreview, onUpload, onDelete, require
             {file ? <CheckCircle2 size={17} aria-hidden="true" /> : <Icon size={17} aria-hidden="true" />}
           </span>
           <div className="text-sm font-semibold text-ink">{fileNames[purpose]}
-            {(required.includes(purpose) || (purpose === 'MASKED_AADHAAR' && required.includes('IDENTITY'))) && <span className="ml-2 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">Required</span>}
+            {required.includes(purpose) && <span className="ml-2 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">Required</span>}
             <p className="mt-0.5 text-xs font-medium text-muted tabular-nums">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
           </div>
         </div>

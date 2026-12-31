@@ -11,7 +11,7 @@ export async function uploadFile(purpose, file) {
     timeout: 30000,
     headers: {
       'Content-Type': file.type,
-      ...(!['LOGO', 'STORE_PHOTO'].includes(purpose) && { 'x-iqqa-dummy-document': 'true' }),
+      ...(purpose !== 'STORE_PHOTO' && { 'x-iqqa-dummy-document': 'true' }),
     },
   })
   return response.data.data

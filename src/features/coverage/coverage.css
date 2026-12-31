@@ -1,7 +1,8 @@
 .coverage-map.leaflet-container {
-  background-color: #f7f7f7;
-  background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
+  background-color: #e8eaed;
+  background-image: linear-gradient(#dadce0 1px, transparent 1px), linear-gradient(90deg, #dadce0 1px, transparent 1px);
   background-size: 28px 28px;
+  font-family: var(--font-sans);
 }
 
 .dark .coverage-map.leaflet-container {
@@ -13,6 +14,10 @@
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92);
 }
 
+.dark .coverage-map-satellite .coverage-map .leaflet-tile-pane {
+  filter: none;
+}
+
 .dark .coverage-map .leaflet-control-attribution {
   background: rgba(20, 20, 20, 0.85);
   color: #a3a3a3;
@@ -22,6 +27,46 @@
   color: #ed712b;
 }
 
+.gmap-control-group {
+  background: #ffffff;
+  color: #3c4043;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.dark .gmap-control-group {
+  background: #1f1f1f;
+  color: #e8eaed;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.gmap-tab {
+  color: #5f6368;
+}
+
+.gmap-tab:hover {
+  background: #f1f3f4;
+  color: #202124;
+}
+
+.gmap-tab-active {
+  background: #ffffff;
+  color: #202124;
+}
+
+.dark .gmap-tab {
+  color: #9aa0a6;
+}
+
+.dark .gmap-tab:hover {
+  background: #2b2b2b;
+  color: #ffffff;
+}
+
+.dark .gmap-tab-active {
+  background: #2b2b2b;
+  color: #ffffff;
+}
+
 .coverage-map-drawing .coverage-map.leaflet-container { cursor: crosshair; }
 .coverage-map-vertex { display: grid; place-items: center; }
 .coverage-map-vertex span {
@@ -29,9 +74,10 @@
   height: 14px;
   border: 2px solid white;
   border-radius: 50%;
-  background: #a9362e;
+  background: #d93025;
   box-shadow: 0 1px 4px #0005;
 }
 
-.shop-map-pin span { background: #0f0f0f; width: 19px; height: 19px; }
-.dark .shop-map-pin span { background: #ed712b; border-color: #0a0a0a; }
+.shop-map-pin-marker {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}

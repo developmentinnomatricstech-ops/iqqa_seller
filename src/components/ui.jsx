@@ -118,29 +118,43 @@ export function Dialog({ title, onClose, children, wide = false }) {
   useEffect(() => {
     const element = dialog.current
     element.showModal()
+    element.focus()
     return () => { if (element.open) element.close() }
   }, [])
-  return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
-    className={`fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-auto rounded-2xl border border-line bg-surface text-ink shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px] ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
-      <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="min-h-8 p-1.5"><X size={18} /></Button>
+  return <dialog ref={dialog} tabIndex={-1} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}
+    className={`fixed inset-0 m-auto flex max-h-[90dvh] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border border-line border-t-4 border-t-accent bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/55 backdrop:backdrop-blur-[2px] ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
+      <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-ink">{title}</h2>
+      <Button variant="ghost" aria-label="Close dialog" onClick={onClose} className="min-h-8 rounded-lg p-1.5"><X size={18} /></Button>
     </div>
-    <div className="p-6">{children}</div>
+    <div className="flex-1 overflow-y-auto p-6">{children}</div>
   </dialog>
 }
 
 export function ConfirmDialog({ title, message, action = 'Delete', onClose, onConfirm }) {
   const [error, setError] = useState('')
-  return <Dialog title={title} onClose={onClose}>
+  const [busy, setBusy] = useState(false)
+  return <Dialog title={title} onClose={() => { if (!busy) onClose() }}>
     <p className="text-sm text-muted">{message}</p>
-    {error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">{error}</p>}
+    {error && <p role="alert" className="alert-error mt-3">{error}</p>}
     <div className="mt-5 flex justify-end gap-2">
-      <Button onClick={onClose}>Cancel</Button>
-      <Button variant="danger" onClick={() => {
-        try { onConfirm(); onClose() }
-        catch (failure) { setError(failure.message) }
-      }}>{action}</Button>
+      <Button disabled={busy} onClick={onClose}>Cancel</Button>
+      <Button variant="danger" disabled={busy} onClick={async () => {
+        if (busy) return
+        setBusy(true)
+        setError('')
+        try {
+          await onConfirm()
+          onClose()
+        } catch (failure) {
+          setError(failure.message)
+        } finally {
+          setBusy(false)
+        }
+      }}>
+        {busy && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+        {action}
+      </Button>
     </div>
   </Dialog>
 }

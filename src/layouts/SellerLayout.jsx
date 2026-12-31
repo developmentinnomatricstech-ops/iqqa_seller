@@ -37,7 +37,7 @@ export default function SellerLayout() {
   const sellerAccess = useOutletContext()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { session, signOut } = useAuth()
+  const { session, requestSignOut } = useAuth()
   const account = session.user
   const initials = account.name.split(/\s+/).slice(0, 2).map((name) => name[0]).join('').toUpperCase()
   const { pathname } = useLocation()
@@ -80,7 +80,7 @@ export default function SellerLayout() {
               <p className="mt-0.5 text-muted">Seller</p>
             </div>
           </div>
-          <Button variant="ghost" aria-label="Log out" title="Log out" className="min-h-9 p-2" onClick={signOut}><LogOut size={16} /></Button>
+          <Button variant="ghost" aria-label="Log out" title="Log out" className="min-h-9 p-2" onClick={requestSignOut}><LogOut size={16} /></Button>
         </div>
       </header>
       <main key={pathname} className="enter mx-auto w-full max-w-[1550px] flex-1 px-4 py-6 sm:px-7 sm:py-7"><Outlet context={sellerAccess} /></main>

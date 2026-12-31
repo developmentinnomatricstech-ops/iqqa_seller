@@ -28,8 +28,9 @@ export default function LoginPage() {
         <Field full icon={Mail} label="Email address" name="email" type="email" autoComplete="username" required />
         <Field full icon={Lock} label="Password" name="password" type="password" autoComplete="current-password" maxLength={72} required />
       </Form>
-      <div className="mt-5 border-t border-line pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <Link className="subtle-link" to="/register">Create a seller account</Link>
+        <Link className="subtle-link text-muted hover:text-accent" to="/forgot-password">Forgot password?</Link>
       </div>
     </div>
   </main>

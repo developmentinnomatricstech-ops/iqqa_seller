@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { BrandedLoader } from '../../components/Skeletons'
-import { Button } from '../../components/ui'
+import { Button, ConfirmDialog } from '../../components/ui'
 import { setAccessToken } from '../../services/apiClient'
 import { getProfile, login, logout, readSession, registerSeller, saveProfile } from './auth.service'
 
@@ -18,6 +18,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -40,7 +41,10 @@ export function AuthProvider({ children }) {
     try {
       await logout()
       setSession(applySession(null))
-    } catch (failure) { toast.error(failure.message) }
+    } catch (failure) {
+      toast.error(failure.message)
+      throw failure
+    }
   }
 
   return <AuthContext.Provider value={{
@@ -48,14 +52,25 @@ export function AuthProvider({ children }) {
     retry: () => { setError(''); setLoading(true); setRetry((attempt) => attempt + 1) },
     signIn: async (identifier, password) => setSession(applySession(await login(identifier, password))),
     registerSeller: async (fields) => setSession(applySession(await registerSeller(fields))),
+    clearSession: () => setSession(applySession(null)),
     signOut,
+    requestSignOut: () => setConfirmingSignOut(true),
     loadProfile: getProfile,
     updateProfile: async (values) => {
       const user = await saveProfile(values)
       setSession((current) => current?.user.id === user.id ? { user: { ...current.user, ...user } } : current)
       return user
     },
-  }}>{children}</AuthContext.Provider>
+  }}>
+    {children}
+    {confirmingSignOut && <ConfirmDialog
+      title="Log out?"
+      message="You’ll need to sign in again to access your seller workspace."
+      action="Okay"
+      onClose={() => setConfirmingSignOut(false)}
+      onConfirm={signOut}
+    />}
+  </AuthContext.Provider>
 }
 
 export const useAuth = () => useContext(AuthContext)

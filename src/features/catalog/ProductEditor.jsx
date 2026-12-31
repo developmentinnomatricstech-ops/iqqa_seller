@@ -144,7 +144,12 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
     <SelectField icon={FolderTree} label="Subcategory" value={subcategoryId} placeholder="No subcategory" disabled={!categoryId}
       options={subcategories} onChange={(event) => setSubcategory(event.target.value)} />
     <Field icon={FileText} label="Description" required full><textarea className="control" name="description" rows={3} maxLength={1500} required defaultValue={product?.description} /></Field>
-    <Checkbox label="Available in catalog" name="available" defaultChecked={product?.available ?? true} />
+    <div className="sm:col-span-2">
+      <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-canvas/45 px-4 py-2.5 text-sm font-medium text-ink">
+        <input name="available" type="checkbox" defaultChecked={product?.available ?? true} className="size-4 accent-accent" />
+        Available in catalog
+      </label>
+    </div>
 
     <ProductPhotos photos={photos} onChange={setPhotos} />
 
@@ -156,9 +161,11 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
         </h3>
         <Button disabled={variants.length >= 12} onClick={() => setVariants((current) => [...current, freshVariant()])}><Plus size={15} aria-hidden="true" /> Add variant</Button>
       </div>
-      <SelectField icon={Store} label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
-        value={storeId} placeholder="Choose a store" onChange={(event) => setStoreId(event.target.value)} />
-      <p className="text-xs text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
+      <div className="space-y-2.5 rounded-xl border border-line bg-canvas/50 p-4">
+        <SelectField icon={Store} label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
+          value={storeId} placeholder="Choose a store" onChange={(event) => setStoreId(event.target.value)} />
+        <p className="text-xs text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
+      </div>
       {commissionError ? <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-4 py-3 text-sm">
         <p role="alert" className="text-ink">Commission estimates are unavailable.</p>
         <Button className="min-h-8 px-3 py-1 text-xs" onClick={onRetryCommission}>Retry commission</Button>
@@ -205,25 +212,34 @@ function StoreFields({ values, configured, onChange, commissionBps }) {
     : quantity === 0 ? 'Out of stock' : quantity <= values.lowStockAt ? 'Low stock' : 'In stock'
   return <>
     <div className="grid gap-3 sm:grid-cols-3">
-      <Field icon={IndianRupee} label="MRP (₹)" inputMode="decimal" value={values.mrp} onChange={(event) => onChange({ mrp: event.target.value })} />
-      <Field icon={IndianRupee} label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
-      <Field icon={Boxes} label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
+      <Field icon={IndianRupee} label="MRP (₹)" inputMode="decimal" placeholder="0.00" value={values.mrp} onChange={(event) => onChange({ mrp: event.target.value })} />
+      <Field icon={IndianRupee} label="Selling price (₹)" inputMode="decimal" placeholder="0.00" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
+      <Field icon={Boxes} label="Stock quantity" inputMode="numeric" placeholder="0" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
     </div>
-    {commission != null && <dl className="grid gap-3 rounded-xl border border-line bg-surface p-3.5 text-sm sm:grid-cols-3">
-      <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Selling price</dt><dd className="mt-0.5 font-semibold tabular-nums text-ink">{inr(price)}</dd></div>
-      <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">IQQA commission ({commissionBps / 100}%)</dt><dd className="mt-0.5 font-semibold tabular-nums text-ink">{inr(commission)}</dd></div>
-      <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Estimated seller earnings</dt><dd className="mt-0.5 font-semibold tabular-nums text-accent-text">{inr(price - commission)}</dd></div>
+    {commission != null && <dl className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-xl border border-line bg-surface p-3 text-sm">
+        <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">Selling price</dt>
+        <dd className="mt-1 font-semibold tabular-nums text-ink">{inr(price)}</dd>
+      </div>
+      <div className="rounded-xl border border-line bg-surface p-3 text-sm">
+        <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">IQQA commission ({commissionBps / 100}%)</dt>
+        <dd className="mt-1 font-semibold tabular-nums text-ink">{inr(commission)}</dd>
+      </div>
+      <div className="rounded-xl border border-accent/25 bg-accent-soft/45 p-3 text-sm">
+        <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">Estimated seller earnings</dt>
+        <dd className="mt-1 font-bold tabular-nums text-accent-text">{inr(price - commission)}</dd>
+      </div>
     </dl>}
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm">
-      <label className="flex items-center gap-2 font-medium text-ink">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+      <label className="flex cursor-pointer items-center gap-2 font-medium text-ink">
         <input className="size-4 accent-accent" type="checkbox" checked={values.available}
           onChange={(event) => onChange({ available: event.target.checked })} />
         Available at this store
       </label>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <Badge>{status}</Badge>
-        <span className="text-xs font-medium tabular-nums text-muted">{discount == null ? 'Discount —' : `${discount}% discount`}</span>
-        {!configured && <Button className="min-h-8 px-2.5 py-1 text-xs" onClick={() => onChange({})}>Add inventory</Button>}
+        <span className="rounded-full border border-line bg-canvas px-2.5 py-1 text-xs font-semibold tabular-nums text-muted">{discount == null ? 'Discount —' : `${discount}% discount`}</span>
+        {!configured && <Button className="min-h-8 border-accent/30 bg-accent-soft/60 px-3 py-1 text-xs text-accent-text hover:bg-accent-soft" onClick={() => onChange({})}>Add inventory</Button>}
       </div>
     </div>
   </>

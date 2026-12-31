@@ -24,9 +24,12 @@ export function apiMessage(error) {
   if (!error.response && error.code !== 'ERR_CANCELED' && typeof navigator !== 'undefined' && !navigator.onLine) {
     window.dispatchEvent(new Event('iqqa-offline'))
   }
-  const response = error.response?.data?.error
-  const detail = response?.details?.[0]?.message
-  return detail || response?.message || (error.response ? 'The request could not be completed.' : 'Could not reach the server. Check your connection and try again.')
+  const data = error.response?.data
+  const response = data?.error
+  const details = Array.isArray(response?.details)
+    ? response.details.map((item) => item?.message).filter(Boolean).join(' ')
+    : ''
+  return details || response?.message || data?.message || (error.response ? 'The request could not be completed.' : 'Could not reach the server. Check your connection and try again.')
 }
 
 export function refreshSession() {

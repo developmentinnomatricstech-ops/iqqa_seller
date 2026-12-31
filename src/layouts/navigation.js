@@ -1,4 +1,4 @@
-import { ChartNoAxesColumnIncreasing, ClipboardCheck, History, MapPinned, Package, Settings, ShoppingBag, Store } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ClipboardCheck, History, Landmark, MapPinned, Package, Settings, ShoppingBag, Store } from 'lucide-react'
 
 export const navigation = [
   { title: 'Overview', items: [{ path: '/', name: 'Dashboard', icon: ChartNoAxesColumnIncreasing }] },
@@ -11,6 +11,7 @@ export const navigation = [
   ] },
   { title: 'Account', items: [
     { path: '/business', name: 'Business Profile', icon: Store },
+    { path: '/bank', name: 'Bank Details', icon: Landmark },
     { path: '/settings', name: 'Settings', icon: Settings },
   ] },
 ]
