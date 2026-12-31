@@ -10,6 +10,7 @@ import RegistrationPage from './features/sellers/RegistrationPage'
 import OnboardingPage from './features/sellers/OnboardingPage'
 
 import DashboardPage from './features/dashboard/DashboardPage'
+import HistoryPage from './features/history/HistoryPage'
 import OrdersPage from './features/orders/OrdersPage'
 import PickupsPage from './features/pickups/PickupsPage'
 import ProductsPage from './features/products/ProductsPage'
@@ -43,6 +44,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="pickups" element={<PickupsPage />} />
                 <Route path="coverage" element={<CoveragePage />} />
+                <Route path="history" element={<HistoryPage />} />
                 <Route path="business" element={<BusinessPage />} />
               <Route path="settings" element={<SettingsPage />} />
               </Route>
