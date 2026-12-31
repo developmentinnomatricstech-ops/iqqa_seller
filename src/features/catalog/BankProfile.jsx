@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Landmark } from 'lucide-react'
+import { CreditCard, Hash, Landmark, User } from 'lucide-react'
 import { BankSkeleton } from '../../components/Skeletons'
 import { Button, Field, Form } from '../../components/ui'
 import { ist, read, update } from './api'
@@ -19,7 +19,10 @@ export default function BankProfile() {
     return () => { active = false }
   }, [version])
   return <section className="panel space-y-5 p-6">
-    <h2 className="border-b border-line pb-3 text-base font-bold tracking-tight text-ink">Bank account and activity</h2>
+    <h2 className="flex items-center gap-2.5 border-b border-line pb-3 text-base font-bold tracking-tight text-ink">
+      <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent"><Landmark size={16} aria-hidden="true" /></span>
+      Bank account and activity
+    </h2>
     {failure && <div className="space-y-3"><p role="alert" className="alert-error">{failure}</p><Button onClick={() => { setFailure(''); setVersion(version + 1) }}>Retry</Button></div>}
     {!ready && !failure && <BankSkeleton label="Loading banking information..." />}
     {ready && <>
@@ -37,10 +40,10 @@ export default function BankProfile() {
           setRecord(await update('bank', Object.fromEntries(fields)))
           setEditing(false); setVersion(version + 1)
         }}>
-          <Field label="Account holder" name="holder" required maxLength={140} />
-          <Field label="Bank name" name="bank" required maxLength={120} />
-          <Field label="Account number" name="accountNumber" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{8,20}" required />
-          <Field label="IFSC" name="ifsc" required maxLength={11} />
+          <Field icon={User} label="Account holder" name="holder" required maxLength={140} />
+          <Field icon={Landmark} label="Bank name" name="bank" required maxLength={120} />
+          <Field icon={CreditCard} label="Account number" name="accountNumber" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{8,20}" required />
+          <Field icon={Hash} label="IFSC" name="ifsc" required maxLength={11} />
         </Form>
       </div>}
       <div className="space-y-2.5">

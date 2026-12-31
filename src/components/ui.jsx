@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Image, Inbox, Loader2, Search, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Image, Inbox, Loader2, Search, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
@@ -17,8 +17,8 @@ export function Button({ variant = 'secondary', className = '', type = 'button',
 export function PageHeader({ title, description, action }) {
   return <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
     <div className="min-w-0">
-      <h1 className="text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[30px]">{title}</h1>
-      {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      <h1 className="font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[30px]">{title}</h1>
+      {description && <p className="mt-1 text-[14px] leading-relaxed text-muted">{description}</p>}
     </div>
     {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
   </div>
@@ -27,7 +27,7 @@ export function PageHeader({ title, description, action }) {
 export function PanelHeader({ title, subtitle, action }) {
   return <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
     <div className="min-w-0">
-      <h2 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
+      <h2 className="font-display text-[15px] font-bold tracking-[-0.015em] text-ink">{title}</h2>
       {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
     </div>
     {action}
@@ -145,7 +145,7 @@ export function ConfirmDialog({ title, message, action = 'Delete', onClose, onCo
   </Dialog>
 }
 
-export function Form({ onSave, onClose, children, label = 'Save changes', submitVariant = 'primary', success = 'Changes saved', lockWhileSaving = false }) {
+export function Form({ onSave, onClose, children, footerLeft, label = 'Save changes', submitVariant = 'primary', success = 'Changes saved', lockWhileSaving = false }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   return <form onSubmit={async (event) => {
@@ -160,7 +160,8 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
   }}>
     <fieldset disabled={lockWhileSaving && saving} className="m-0 grid min-w-0 gap-4 border-0 p-0 sm:grid-cols-2">{children}</fieldset>
     {error && <p role="alert" className="alert-error mt-4">{error}</p>}
-    <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+    <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+      {footerLeft && <div className="mr-auto">{footerLeft}</div>}
       {onClose && <Button onClick={onClose} disabled={lockWhileSaving && saving}>Cancel</Button>}
       <Button variant={submitVariant} type="submit" disabled={saving}>
         {saving && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
@@ -170,20 +171,54 @@ export function Form({ onSave, onClose, children, label = 'Save changes', submit
   </form>
 }
 
-export function Field({ label, full, children, ...props }) {
+export function PasswordField({ label, full, icon: Icon, type: _type, ...props }) {
+  const [visible, setVisible] = useState(false)
+  const id = useId()
+  const fieldName = typeof label === 'string' ? label.toLowerCase() : 'value'
+  return <div className={full ? 'sm:col-span-2' : ''}>
+    <label htmlFor={id} className="field-label">
+      {label}{props.required && <span className="ml-0.5 text-accent" aria-hidden="true">*</span>}
+    </label>
+    <div className="relative">
+      {Icon && <Icon size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />}
+      <input id={id} className={`control pr-10 ${Icon ? 'pl-9.5' : ''}`} type={visible ? 'text' : 'password'} {...props} />
+      <button type="button" onClick={() => setVisible((current) => !current)}
+        aria-pressed={visible}
+        aria-label={visible ? `Hide ${fieldName}` : `Show ${fieldName}`}
+        title={visible ? `Hide ${fieldName}` : `Show ${fieldName}`}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+        {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+      </button>
+    </div>
+  </div>
+}
+
+export function Field({ label, full, icon: Icon, required, children, ...props }) {
+  if (!children && props.type === 'password') return <PasswordField label={label} full={full} icon={Icon} required={required} {...props} />
   return <label className={full ? 'sm:col-span-2' : ''}>
-    <span className="field-label">{label}</span>
-    {children || <input className="control" {...props} />}
+    <span className="field-label inline-flex items-center gap-1.5">
+      {children && Icon && <Icon size={14} className="shrink-0 text-muted" aria-hidden="true" />}
+      <span>{label}{required && <span className="ml-0.5 text-accent" aria-hidden="true">*</span>}</span>
+    </span>
+    {children || (Icon ? <div className="relative">
+      <Icon size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+      <input className="control pl-9.5" required={required} {...props} />
+    </div> : <input className="control" required={required} {...props} />)}
   </label>
 }
 
-export function SelectField({ label, name, options, placeholder, full, ...props }) {
-  return <Field label={label} full={full}><select className="control" name={name} {...props}>
-    {placeholder && <option value="">{placeholder}</option>}
-    {options.map((option) => typeof option === 'string'
-      ? <option key={option}>{option}</option>
-      : <option key={option.id} value={option.id}>{option.name}</option>)}
-  </select></Field>
+export function SelectField({ label, name, options, placeholder, full, icon: Icon, required, ...props }) {
+  return <Field label={label} full={full} required={required}>
+    <div className="relative">
+      {Icon && <Icon size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />}
+      <select className={`control ${Icon ? 'pl-9.5' : ''}`} name={name} required={required} {...props}>
+        {placeholder && <option value="">{placeholder}</option>}
+        {options.map((option) => typeof option === 'string'
+          ? <option key={option}>{option}</option>
+          : <option key={option.id} value={option.id}>{option.name}</option>)}
+      </select>
+    </div>
+  </Field>
 }
 
 export function Checkbox({ label, name, defaultChecked, value }) {
@@ -204,8 +239,8 @@ export function ImageThumb({ src, alt = '', className = 'size-10' }) {
 export function Details({ entries }) {
   return <dl className="grid grid-cols-1 gap-4 rounded-xl border border-line bg-canvas/70 p-4 sm:grid-cols-2">
     {entries.map(([label, value]) => <div key={label} className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{label}</dt>
-      <dd className="mt-1 break-words text-sm font-medium text-ink">{value || '—'}</dd>
+      <dt className="text-[11px] font-bold uppercase tracking-[0.07em] text-muted">{label}</dt>
+      <dd className="mt-1 break-words text-[13.5px] font-semibold text-ink">{value || '—'}</dd>
     </div>)}
   </dl>
 }

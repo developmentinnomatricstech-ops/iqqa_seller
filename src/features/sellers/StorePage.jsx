@@ -12,7 +12,7 @@ export default function StorePage({ tab }) {
     <PageHeader title={tab === 'coverage' ? 'Delivery Coverage' : 'Business Profile'}
       description={selectedStore?.store.name || 'Manage stock, location and hours for each store.'}
       action={<Button variant="primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Add store</Button>} />
-    {selectedStore && <section className="panel max-w-5xl p-6 sm:p-7">
+    {selectedStore && <section className="panel max-w-5xl border-t-4 border-t-accent p-6 sm:p-7">
       <StoreEditor key={selectedStore.id} record={selectedStore} mode={tab === 'coverage' ? 'coverage' : 'profile'}
         onSave={async (data) => {
           const saved = await update('stores/' + selectedStore.id, data)

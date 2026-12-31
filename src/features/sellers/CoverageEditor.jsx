@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Crosshair, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Ban, Crosshair, MapPin, Pencil, Plus, Radar, Trash2 } from 'lucide-react'
 import { Button, Field } from '../../components/ui'
 import CoverageMap from '../coverage/CoverageMap'
 import '../coverage/coverage.css'
@@ -28,7 +28,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
     onEditingChange(!!area)
   }
   function useLocation() {
-    if (!navigator.geolocation) return setLocationError('Location is unavailable in this browser. Use the map or enter coordinates.')
+    if (!navigator.geolocation) return setLocationError('Location is unavailable in this browser. Use the map to place the pin.')
     setLocating(true)
     setLocationError('')
     navigator.geolocation.getCurrentPosition(({ coords }) => {
@@ -39,7 +39,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
       setLocating(false)
     }, () => {
       setLocating(false)
-      setLocationError('Could not access your location. Place the pin manually or enter coordinates.')
+      setLocationError('Could not access your location. Place the pin manually on the map.')
     }, { enableHighAccuracy: true, timeout: 12000 })
   }
   function saveArea() {
@@ -50,10 +50,7 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
 
   return <div className="min-w-0 space-y-4 sm:col-span-2">
     <div className="grid gap-4 sm:grid-cols-2">
-      {['latitude', 'longitude'].map((field) => <Field key={field} label={field === 'latitude' ? 'Latitude' : 'Longitude'}
-        type="number" step="any" min={field === 'latitude' ? -85 : -180} max={field === 'latitude' ? 85 : 180}
-        value={center[field]} required onChange={(event) => setCenter({ ...center, [field]: event.target.value === '' ? '' : Number(event.target.value) })} />)}
-      <Field label="Delivery radius (km)" type="number" min="0.1" max="10" step="any" value={radiusKm} required
+      <Field icon={Radar} label="Delivery radius (km)" type="number" min="0.1" max="10" step="any" value={radiusKm} required
         onChange={(event) => onChange({ ...value, radiusKm: event.target.value === '' ? '' : Number(event.target.value) })} />
       {locate && <Button className="self-end" onClick={useLocation} disabled={locating || !!draft}><Crosshair size={16} />{locating ? 'Finding location...' : 'Use current location'}</Button>}
     </div>
@@ -75,11 +72,13 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
       </span>
     </div>
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-      <h3 className="text-base font-bold tracking-tight text-ink">Excluded areas</h3>
+      <h3 className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
+        <Ban size={16} className="text-accent" aria-hidden="true" /> Excluded areas
+      </h3>
       {!draft && <Button disabled={exclusions.length >= 6} onClick={() => start({ id: crypto.randomUUID(), name: '', points: [] })}><Plus size={15} /> Draw area</Button>}
     </div>
     {draft ? <div className="rounded-xl border border-line bg-canvas/50 p-4">
-      <Field label="Area name" maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+      <Field icon={MapPin} label="Area name" maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
       <p className="my-2.5 text-xs text-muted">{draft.points.length} of 20 vertices. Three are required.</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="danger" onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={!draft.points.length}>Remove last vertex</Button>

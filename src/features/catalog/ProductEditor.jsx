@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Boxes, FileText, FolderTree, IndianRupee, Layers, Package, Plus, Scale, Store, Tag, Trash2 } from 'lucide-react'
 import { FormSkeleton, Skeleton } from '../../components/Skeletons'
 import { Badge, Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
 import { getSellerCommission, inr, read, saveProductEditor } from './api'
@@ -132,25 +132,31 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
   return <Form onClose={onClose} onSave={save} lockWhileSaving
     label={resubmit ? 'Resubmit for approval' : product ? 'Save changes' : 'Submit for approval'}
     success={!product || resubmit ? 'Product submitted for approval' : 'Product saved'}>
-    <h3 className="text-base font-bold tracking-tight text-ink sm:col-span-2">Product details</h3>
+    <h3 className="flex items-center gap-2.5 text-base font-bold tracking-tight text-ink sm:col-span-2">
+      <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent"><Package size={16} aria-hidden="true" /></span>
+      Product details
+    </h3>
     {!categories.length && <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted sm:col-span-2">An admin must activate a category before you can add a product.</p>}
-    <Field label="Product name" name="name" maxLength={150} required defaultValue={product?.name} />
-    <Field label="Brand" name="brand" maxLength={100} defaultValue={product?.brand} />
-    <SelectField label="Category" required value={categoryId} placeholder="Choose a category" options={categories}
+    <Field icon={Package} label="Product name" name="name" maxLength={150} required defaultValue={product?.name} />
+    <Field icon={Tag} label="Brand" name="brand" maxLength={100} defaultValue={product?.brand} />
+    <SelectField icon={Layers} label="Category" required value={categoryId} placeholder="Choose a category" options={categories}
       onChange={(event) => { setCategory(event.target.value); setSubcategory('') }} />
-    <SelectField label="Subcategory" value={subcategoryId} placeholder="No subcategory" disabled={!categoryId}
+    <SelectField icon={FolderTree} label="Subcategory" value={subcategoryId} placeholder="No subcategory" disabled={!categoryId}
       options={subcategories} onChange={(event) => setSubcategory(event.target.value)} />
-    <Field label="Description" full><textarea className="control" name="description" rows={3} maxLength={1500} required defaultValue={product?.description} /></Field>
+    <Field icon={FileText} label="Description" required full><textarea className="control" name="description" rows={3} maxLength={1500} required defaultValue={product?.description} /></Field>
     <Checkbox label="Available in catalog" name="available" defaultChecked={product?.available ?? true} />
 
     <ProductPhotos photos={photos} onChange={setPhotos} />
 
     <section className="space-y-4 border-t border-line pt-5 sm:col-span-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-bold tracking-tight text-ink">Variants, prices and stock</h3>
+        <h3 className="flex items-center gap-2.5 text-base font-bold tracking-tight text-ink">
+          <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent"><Boxes size={16} aria-hidden="true" /></span>
+          Variants, prices and stock
+        </h3>
         <Button disabled={variants.length >= 12} onClick={() => setVariants((current) => [...current, freshVariant()])}><Plus size={15} aria-hidden="true" /> Add variant</Button>
       </div>
-      <SelectField label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
+      <SelectField icon={Store} label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
         value={storeId} placeholder="Choose a store" onChange={(event) => setStoreId(event.target.value)} />
       <p className="text-xs text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
       {commissionError ? <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-4 py-3 text-sm">
@@ -177,9 +183,9 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
           </div>
           <div className="space-y-4 p-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Pack size / variant label" maxLength={80} placeholder={variants.length === 1 ? 'Standard, or 500 g' : 'e.g. 500 g'}
+              <Field icon={Tag} label="Pack size / variant label" maxLength={80} placeholder={variants.length === 1 ? 'Standard, or 500 g' : 'e.g. 500 g'}
                 value={variant.label} required={variants.length > 1} onChange={(event) => editVariant(variant.id, { label: event.target.value })} />
-              <SelectField label="Unit" options={units} value={variant.unit} onChange={(event) => editVariant(variant.id, { unit: event.target.value })} />
+              <SelectField icon={Scale} label="Unit" options={units} value={variant.unit} onChange={(event) => editVariant(variant.id, { unit: event.target.value })} />
             </div>
             {storeId && <StoreFields values={values} configured={Boolean(saved || draft)} onChange={changeStock} commissionBps={commissionBps} />}
           </div>
@@ -199,9 +205,9 @@ function StoreFields({ values, configured, onChange, commissionBps }) {
     : quantity === 0 ? 'Out of stock' : quantity <= values.lowStockAt ? 'Low stock' : 'In stock'
   return <>
     <div className="grid gap-3 sm:grid-cols-3">
-      <Field label="MRP (₹)" inputMode="decimal" value={values.mrp} onChange={(event) => onChange({ mrp: event.target.value })} />
-      <Field label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
-      <Field label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
+      <Field icon={IndianRupee} label="MRP (₹)" inputMode="decimal" value={values.mrp} onChange={(event) => onChange({ mrp: event.target.value })} />
+      <Field icon={IndianRupee} label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
+      <Field icon={Boxes} label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
     </div>
     {commission != null && <dl className="grid gap-3 rounded-xl border border-line bg-surface p-3.5 text-sm sm:grid-cols-3">
       <div><dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Selling price</dt><dd className="mt-0.5 font-semibold tabular-nums text-ink">{inr(price)}</dd></div>

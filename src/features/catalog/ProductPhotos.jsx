@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, ImagePlus, Star, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Image as ImageIcon, ImagePlus, Star, Trash2 } from 'lucide-react'
 import { Badge, Button, Field, ImageThumb } from '../../components/ui'
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
@@ -52,7 +52,10 @@ export default function ProductPhotos({ photos, onChange }) {
   }
 
   return <section className="space-y-3 border-t border-line pt-5 sm:col-span-2">
-    <h3 className="text-base font-bold tracking-tight text-ink">Images</h3>
+    <h3 className="flex items-center gap-2.5 text-base font-bold tracking-tight text-ink">
+      <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent"><ImageIcon size={16} aria-hidden="true" /></span>
+      Images
+    </h3>
     {photos.length > 0 && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {photos.map((photo, index) => <div key={photo.key} className="min-w-0 space-y-2.5 rounded-xl border border-line bg-canvas/40 p-2.5">
         <PhotoPreview photo={photo} index={index} />

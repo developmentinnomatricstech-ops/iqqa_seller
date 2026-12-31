@@ -10,6 +10,10 @@ export default function StoreEditor({ record, account, mode = 'all', onSave, onC
   const [expectedUpdatedAt, setExpectedUpdatedAt] = useState(record?.updatedAt)
   return <Form onClose={onClose} onSave={async (fields) => {
     if (area) throw new Error('Save or cancel the exclusion first.')
+    if (mode !== 'profile' && (coverage.center.latitude === '' || coverage.center.longitude === '' ||
+      Math.abs(Number(coverage.center.latitude)) > 85 || Math.abs(Number(coverage.center.longitude)) > 180)) {
+      throw new Error('Select your shop location on the map or use current location.')
+    }
     const saved = await onSave({
       store, coverage, active: mode === 'coverage' ? record.active : fields.has('active'), expectedUpdatedAt,
     })

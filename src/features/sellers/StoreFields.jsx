@@ -1,3 +1,4 @@
+import { Briefcase, Building, Building2, Clock, DoorOpen, FileText, Hash, Mail, Map, MapPin, Phone, Store } from 'lucide-react'
 import { Field } from '../../components/ui'
 
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -20,21 +21,24 @@ export default function StoreFields({ store, onChange }) {
   }
 
   return <>
-    {field('Store name', 'name', { maxLength: 100 })}
-    {field('Business type', 'businessType', { maxLength: 80 })}
-    {field('Store email', 'email', { type: 'email', maxLength: 254 })}
-    {field('Store phone', 'phone', { type: 'tel', maxLength: 24 })}
-    <Field label="Store description" full><textarea className="control" rows={3} value={store.description} required maxLength={500}
+    {field('Store name', 'name', { maxLength: 100, icon: Store })}
+    {field('Business type', 'businessType', { maxLength: 80, icon: Briefcase })}
+    {field('Store email', 'email', { type: 'email', maxLength: 254, icon: Mail })}
+    {field('Store phone', 'phone', { type: 'tel', maxLength: 24, icon: Phone })}
+    <Field label="Store description" icon={FileText} required full><textarea className="control" rows={3} value={store.description} required maxLength={500}
       onChange={(event) => onChange({ ...store, description: event.target.value })} /></Field>
-    {address('Address line 1', 'line1', { maxLength: 180 })}
-    {address('Address line 2 (optional)', 'line2', { required: false, maxLength: 180 })}
-    {address('City', 'city', { maxLength: 80 })}
-    {address('State', 'state', { maxLength: 80 })}
-    {address('PIN code', 'pinCode', { inputMode: 'numeric', pattern: '[1-9][0-9]{5}', maxLength: 6 })}
+    {address('Address line 1', 'line1', { required: true, maxLength: 180, icon: MapPin })}
+    {address('Address line 2 (optional)', 'line2', { required: false, maxLength: 180, icon: Building2 })}
+    {address('City', 'city', { maxLength: 80, icon: Building })}
+    {address('State', 'state', { maxLength: 80, icon: Map })}
+    {address('PIN code', 'pinCode', { inputMode: 'numeric', pattern: '[1-9][0-9]{5}', maxLength: 6, icon: Hash })}
     <label className="flex items-center gap-2 self-end py-2 text-sm font-medium text-ink"><input type="checkbox" className="size-4 accent-accent"
-      checked={store.isOpen} onChange={(event) => onChange({ ...store, isOpen: event.target.checked })} /> Shop open</label>
+      checked={store.isOpen} onChange={(event) => onChange({ ...store, isOpen: event.target.checked })} />
+      <DoorOpen size={15} className="text-muted" aria-hidden="true" /> Shop open</label>
     <section className="border-t border-line pt-5 sm:col-span-2">
-      <h3 className="mb-3 text-base font-bold tracking-tight text-ink">Operating hours</h3>
+      <h3 className="mb-3 flex items-center gap-2 text-base font-bold tracking-tight text-ink">
+        <Clock size={16} className="text-accent" aria-hidden="true" /> Operating hours
+      </h3>
       <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
         {store.hours.map((entry, index) => <div key={entry.day}
           className="grid grid-cols-2 items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-canvas/50 sm:grid-cols-[140px_1fr_1fr_auto]">

@@ -1,4 +1,4 @@
-import { ArrowRight, LockKeyhole } from 'lucide-react'
+import { ArrowRight, Lock, LockKeyhole, Mail } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Field, Form } from '../../components/ui'
 import { ThemeToggle } from '../../services/ThemeContext'
@@ -25,8 +25,8 @@ export default function LoginPage() {
       <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Sign in</h1>
       <p className="mb-6 mt-1.5 text-sm text-muted">Sign in with your IQQA account.</p>
       <Form onSave={(values) => signIn(values.get('email'), values.get('password'))} label={<>Sign in <ArrowRight size={16} /></>} success="Signed in">
-        <Field full label="Email address" name="email" type="email" autoComplete="username" required />
-        <Field full label="Password" name="password" type="password" autoComplete="current-password" maxLength={72} required />
+        <Field full icon={Mail} label="Email address" name="email" type="email" autoComplete="username" required />
+        <Field full icon={Lock} label="Password" name="password" type="password" autoComplete="current-password" maxLength={72} required />
       </Form>
       <div className="mt-5 border-t border-line pt-4">
         <Link className="subtle-link" to="/register">Create a seller account</Link>
