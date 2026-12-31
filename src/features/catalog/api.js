@@ -1,6 +1,7 @@
 import { apiClient } from '../../services/apiClient'
 
 const data = async (request) => (await request).data.data
+export const getSellerCommission = () => data(apiClient.get('/seller/commission'))
 export const list = async (path, params, signal) => (await apiClient.get('/catalog/' + path, { params, signal })).data
 export const read = (path) => data(apiClient.get('/catalog/' + path))
 export const update = (path, values) => data(apiClient.put('/catalog/' + path, values))

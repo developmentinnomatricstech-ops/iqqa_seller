@@ -3,6 +3,7 @@ import { ClipboardCheck, KeyRound, Loader2, RefreshCw, ShoppingBag } from 'lucid
 import { useOutletContext } from 'react-router-dom'
 import { Badge, Button, ImageThumb, PageHeader } from '../../components/ui'
 import { listOrders, pickupCode, prepareOrder } from './orders.service'
+import { inr } from '../catalog/api'
 
 export default function OrdersPage({ pickups = false }) {
   const { selectedStore } = useOutletContext()
@@ -72,6 +73,15 @@ function StoreOrders({ storeId, pickups }) {
             </div>
             <span className="shrink-0 font-semibold tabular-nums text-ink">₹{(item.pricePaise / 100).toFixed(2)}</span>
           </li>)}</ul>
+          {!pickups && row.items.some((item) => item.earnings) && <div className="mx-5 mb-4 space-y-1.5 rounded-xl border border-line bg-canvas/50 p-3.5 text-sm">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-ink">Seller earnings</p>
+            {row.items.filter((item) => item.earnings).map((item) => <p key={item.variantId} className="text-xs text-muted tabular-nums">
+              <span className="font-semibold text-ink">{item.name} · {item.label}</span> · Commission ({item.earnings.commissionBps / 100}%): {inr(item.earnings.commissionPaise)}
+              {' · Net at placement: ' + inr(item.earnings.sellerNetPaise)}
+            </p>)}
+            <p className="pt-1 text-xs font-semibold tabular-nums text-[#b8460b]">{row.items.some((item) => item.earnings?.status === 'REFUND_HOLD') ? 'Earnings on hold for refund review.'
+              : 'Eligible earnings: ' + inr(row.items.reduce((total, item) => total + (item.earnings?.eligiblePaise ?? 0), 0))}</p>
+          </div>}
           {(showAction || showCode) && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/30 px-5 py-3.5">
             {showAction && <Button variant="primary" disabled={busy !== null} onClick={() => act(row)}>
               {busy === row.id && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
