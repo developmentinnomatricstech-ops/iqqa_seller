@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { BrandedLoader } from '../../components/Skeletons'
 import { Button } from '../../components/ui'
 import { setAccessToken } from '../../services/apiClient'
 import { getProfile, login, logout, readSession, registerSeller, saveProfile } from './auth.service'
@@ -62,10 +62,8 @@ export const useAuth = () => useContext(AuthContext)
 
 export function SessionStatus({ loading, error, retry }) {
   return <div className="grid min-h-dvh place-items-center bg-page p-4">
-    <div className="panel max-w-sm p-6 text-center text-sm">
-      {loading ? <p role="status" className="inline-flex items-center gap-2.5 text-muted">
-        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Checking your session…
-      </p> : <>
+    <div className="panel w-full max-w-sm p-6 text-center text-sm">
+      {loading ? <BrandedLoader label="Checking your session…" /> : <>
         <p role="alert" className="mb-4 text-red-700 dark:text-red-400">{error}</p>
         <Button onClick={retry}>Try again</Button>
       </>}

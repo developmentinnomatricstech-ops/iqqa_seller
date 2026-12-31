@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { TableSkeleton } from '../../components/Skeletons'
 import { Button, Filter, SearchBox, Table, Toolbar } from '../../components/ui'
 import { list } from './api'
 
@@ -49,8 +50,6 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
               onClick={() => setPage(page + 1)}>Next <ChevronRight size={14} aria-hidden="true" /></Button>
           </div>
         </div>
-      </> : <div role="status" className="flex items-center justify-center gap-2.5 px-6 py-14 text-sm text-muted">
-        <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading records...
-      </div>}
+      </> : <TableSkeleton columns={columns.length} rows={6} label="Loading records..." />}
   </section>
 }

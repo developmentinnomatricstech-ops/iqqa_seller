@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import { LoadingProgressBar } from '../../components/Skeletons'
 import { Button } from '../../components/ui'
 
 export const fileNames = {
@@ -49,7 +51,13 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
         </div>
       </div>
     })}
-    {busy && <p role="status" className="text-sm text-muted">Working on {fileNames[busy]}...</p>}
+    {busy && <div role="status" className="space-y-2 rounded-xl border border-line bg-canvas/50 p-3">
+      <p className="flex items-center gap-2 text-sm font-medium text-ink">
+        <Loader2 size={15} className="animate-spin text-accent" aria-hidden="true" />
+        Working on {fileNames[busy]}...
+      </p>
+      <LoadingProgressBar className="rounded-full" />
+    </div>}
     {error && <p role="alert" className="alert-error">{error}</p>}
     {preview && <div className="rounded-xl border border-line bg-canvas/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { BrandedLoader } from '../../components/Skeletons'
 import { Badge, Button, PageHeader } from '../../components/ui'
 import { ThemeToggle } from '../../services/ThemeContext'
 import { useAuth } from '../auth/AuthContext'
@@ -36,8 +36,8 @@ export default function OnboardingPage() {
   return <main className="mx-auto max-w-5xl px-4 py-7 sm:px-7">
     <PageHeader title="Seller onboarding" description="Set up your shop and submit it for manual review."
       action={<><ThemeToggle /><Button onClick={signOut}>Log out</Button></>} />
-    {loading ? <div role="status" className="panel flex items-center justify-center gap-2.5 p-10 text-sm text-muted">
-      <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading your application...
+    {loading ? <div className="panel p-8">
+      <BrandedLoader label="Loading your application..." />
     </div> :
       error ? <div className="panel p-6"><p role="alert" className="alert-error mb-3">{error}</p>
         <Button onClick={() => load()}>Try again</Button></div> :

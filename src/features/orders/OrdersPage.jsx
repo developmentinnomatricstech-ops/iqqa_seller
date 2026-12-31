@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ClipboardCheck, KeyRound, Loader2, RefreshCw, ShoppingBag } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
+import { LoadingProgressBar, OrderListSkeleton } from '../../components/Skeletons'
 import { Badge, Button, ImageThumb, PageHeader } from '../../components/ui'
 import { listOrders, pickupCode, prepareOrder } from './orders.service'
 import { inr } from '../catalog/api'
@@ -12,14 +13,17 @@ export default function OrdersPage({ pickups = false }) {
 
 function StoreOrders({ storeId, pickups }) {
   const [orders, setOrders] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(null)
   const [revision, refresh] = useState(0)
   const [code, setCode] = useState(null)
   useEffect(() => {
     let active = true
+    setLoading(true)
     listOrders(storeId).then((rows) => { if (active) setOrders(rows) })
       .catch((failure) => { if (active) setError(failure.message) })
+      .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [storeId, revision])
 
@@ -38,13 +42,12 @@ function StoreOrders({ storeId, pickups }) {
 
   const rows = pickups ? orders?.filter((row) => ['PACKED', 'PICKED_UP'].includes(row.status)) : orders
   return <>
-    <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'} action={<Button onClick={() => {
+    <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'} action={<Button disabled={loading} onClick={() => {
       setError(''); setCode(null); refresh((value) => value + 1)
-    }}><RefreshCw size={15} aria-hidden="true" /> Refresh</Button>} />
+    }}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh</Button>} />
+    {loading && rows && <LoadingProgressBar className="mb-4 rounded-full" />}
     {error && <p role="alert" className="alert-error mb-4">{error}</p>}
-    {!rows && !error && <div role="status" className="panel flex items-center justify-center gap-2.5 px-6 py-14 text-sm text-muted">
-      <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading orders…
-    </div>}
+    {!rows && !error && <OrderListSkeleton count={3} label="Loading orders…" />}
     {rows?.length === 0 && <div className="panel flex flex-col items-center gap-3 px-6 py-14 text-center text-sm text-muted">
       <span className="grid size-11 place-items-center rounded-full border border-line bg-canvas text-muted">
         {pickups ? <ClipboardCheck size={20} /> : <ShoppingBag size={20} />}

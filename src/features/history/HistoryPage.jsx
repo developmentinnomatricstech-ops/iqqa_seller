@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, Clock, Eye, History, Loader2, Package, RefreshCw, ShoppingBag } from 'lucide-react'
+import { Activity, Clock, Eye, History, Package, RefreshCw, ShoppingBag } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
+import { KpiSkeleton, TableSkeleton } from '../../components/Skeletons'
 import { Badge, Button, Details, Dialog, Filter, ImageThumb, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
 import Tabs from '../../components/Tabs'
@@ -173,7 +174,7 @@ function StoreHistory({ store }) {
       {state.errors.map((message, index) => <p key={index}>{message}</p>)}
     </div>}
 
-    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {state.loading ? <KpiSkeleton count={4} /> : <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {metrics.map(({ label, value, icon: Icon, highlight }) => <div key={label} className="panel flex items-start justify-between gap-3 p-5 transition-shadow hover:shadow-md">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
@@ -183,7 +184,7 @@ function StoreHistory({ store }) {
           <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
         </span>
       </div>)}
-    </div>
+    </div>}
 
     <Tabs label="History categories" value={tab} onChange={switchTab} items={[
       ['all', `All history (${allEntries.length})`],
@@ -202,9 +203,7 @@ function StoreHistory({ store }) {
         </div>
       </Toolbar>
 
-      {state.loading ? <div role="status" className="flex items-center justify-center gap-2.5 px-6 py-14 text-sm text-muted">
-        <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading history…
-      </div> : <>
+      {state.loading ? <TableSkeleton columns={tab === 'activity' ? 2 : tab === 'products' ? 5 : 6} rows={6} label="Loading history…" /> : <>
         {tab === 'all' && <Table
           rows={filteredAll}
           resetKey={`${tab}|${query}|${typeFilter}`}

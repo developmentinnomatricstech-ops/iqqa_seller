@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { FormSkeleton } from '../../components/Skeletons'
 import { Button, Field, Form } from '../../components/ui'
 import { useAuth } from './AuthContext'
 
@@ -20,9 +20,7 @@ export default function AccountProfile() {
     {error ? <>
       <p role="alert" className="alert-error mb-3">{error}</p>
       <Button onClick={() => { setError(''); setAttempt(attempt + 1) }}>Retry profile</Button>
-    </> : !profile ? <div role="status" className="flex items-center gap-2 text-sm text-muted">
-      <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading profile…
-    </div> :
+    </> : !profile ? <FormSkeleton fields={3} label="Loading profile…" /> :
       <Form onSave={(values) => auth.updateProfile({
         name: values.get('name').trim(), email: values.get('email').trim(), phone: values.get('phone').trim() || null,
       })}>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Landmark, Loader2 } from 'lucide-react'
+import { Landmark } from 'lucide-react'
+import { BankSkeleton } from '../../components/Skeletons'
 import { Button, Field, Form } from '../../components/ui'
 import { ist, read, update } from './api'
 
@@ -20,9 +21,7 @@ export default function BankProfile() {
   return <section className="panel space-y-5 p-6">
     <h2 className="border-b border-line pb-3 text-base font-bold tracking-tight text-ink">Bank account and activity</h2>
     {failure && <div className="space-y-3"><p role="alert" className="alert-error">{failure}</p><Button onClick={() => { setFailure(''); setVersion(version + 1) }}>Retry</Button></div>}
-    {!ready && !failure && <div role="status" className="flex items-center gap-2 text-sm text-muted">
-      <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading banking information...
-    </div>}
+    {!ready && !failure && <BankSkeleton label="Loading banking information..." />}
     {ready && <>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas/60 px-4 py-3.5">
         <div className="flex items-center gap-3">

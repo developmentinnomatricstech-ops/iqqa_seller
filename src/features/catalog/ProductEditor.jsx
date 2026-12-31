@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
+import { FormSkeleton, Skeleton } from '../../components/Skeletons'
 import { Badge, Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
 import { getSellerCommission, inr, read, saveProductEditor } from './api'
 import ProductPhotos from './ProductPhotos'
@@ -69,9 +70,7 @@ export default function ProductEditor({ record, stores, selectedStore, onSave, o
   if (failure) return <div className="space-y-3"><p role="alert" className="alert-error">{failure}</p>
     <Button onClick={() => { setFailure(''); retry((value) => value + 1) }}>Retry</Button>
   </div>
-  if (!initial) return <div role="status" className="flex items-center justify-center gap-2.5 py-10 text-sm text-muted">
-    <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading product form…
-  </div>
+  if (!initial) return <FormSkeleton fields={6} label="Loading product form…" />
 
   return <ProductForm {...initial} commissionBps={commissionBps} commissionError={commissionError}
     onRetryCommission={() => { setCommissionError(false); retryCommission((value) => value + 1) }} stores={stores} selectedStore={selectedStore} onSave={onSave} onClose={onClose} onSaving={onSaving} />
@@ -157,7 +156,10 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
       {commissionError ? <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-4 py-3 text-sm">
         <p role="alert" className="text-ink">Commission estimates are unavailable.</p>
         <Button className="min-h-8 px-3 py-1 text-xs" onClick={onRetryCommission}>Retry commission</Button>
-      </div> : commissionBps == null && <p role="status" className="flex items-center gap-2 text-xs text-muted"><Loader2 size={14} className="animate-spin" aria-hidden="true" /> Loading commission rate…</p>}
+      </div> : commissionBps == null && <div role="status" className="flex items-center gap-2">
+        <Skeleton className="h-4 w-44" />
+        <span className="sr-only">Loading commission rate…</span>
+      </div>}
       {!storeId && <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted">Select a store to set prices and stock.</p>}
       {variants.map((variant, index) => {
         const key = inventoryKey(storeId, variant.id)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, ClipboardCheck, IndianRupee, Inbox, ShoppingBag } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
+import { KpiSkeleton, ListSkeleton, LoadingProgressBar } from '../../components/Skeletons'
 import { Badge, PageHeader, PanelHeader } from '../../components/ui'
 import { money } from '../../services/format'
 import { listOrders } from '../orders/orders.service'
@@ -31,11 +32,13 @@ function StoreDashboard({ store }) {
     { label: 'Completed orders', value: orders && completed.length, icon: CheckCircle2, highlight: false },
   ]
 
+  const loading = orders === null && !error
+
   return <>
     <PageHeader title="Dashboard" description={store?.store.name}
       action={<Link className="subtle-link" to="/business"><Badge>{store?.store.isOpen ? 'Open' : 'Closed'}</Badge></Link>} />
     {error && <p role="alert" className="alert-error mb-4">{error}</p>}
-    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {loading ? <KpiSkeleton count={4} /> : <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {metrics.map(({ label, value, icon: Icon, highlight }) => <div key={label} className="panel flex items-start justify-between gap-3 p-5 transition-shadow hover:shadow-md">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
@@ -45,11 +48,12 @@ function StoreDashboard({ store }) {
           <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
         </span>
       </div>)}
-    </div>
+    </div>}
     <div className="grid gap-5 lg:grid-cols-2">
       <section className="panel overflow-hidden">
+        {loading && <LoadingProgressBar />}
         <PanelHeader title="Recent orders" action={<Link to="/orders" className="subtle-link">View orders <ArrowRight size={14} aria-hidden="true" /></Link>} />
-        <div className="divide-y divide-line">
+        {loading ? <ListSkeleton rows={4} /> : <div className="divide-y divide-line">
           {orders?.slice(0, 5).map((row) => <div key={row.id} className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-canvas/60">
             <span className="text-sm font-semibold tabular-nums text-ink">{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</span>
             <Badge>{row.status.replaceAll('_', ' ')}</Badge>
@@ -58,11 +62,12 @@ function StoreDashboard({ store }) {
             <span className="grid size-10 place-items-center rounded-full border border-line bg-canvas"><Inbox size={18} /></span>
             <span>No orders for this store.</span>
           </div>}
-        </div>
+        </div>}
       </section>
       <section className="panel overflow-hidden">
+        {loading && <LoadingProgressBar />}
         <PanelHeader title="Pending pickups" action={<Link to="/pickups" className="subtle-link">View pickups <ArrowRight size={14} aria-hidden="true" /></Link>} />
-        <div className="divide-y divide-line">
+        {loading ? <ListSkeleton rows={4} /> : <div className="divide-y divide-line">
           {pickups.slice(0, 5).map((row) => <div key={row.id} className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-canvas/60">
             <span className="text-sm font-semibold tabular-nums text-ink">{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</span>
             <Badge>{row.status.replaceAll('_', ' ')}</Badge>
@@ -71,7 +76,7 @@ function StoreDashboard({ store }) {
             <span className="grid size-10 place-items-center rounded-full border border-line bg-canvas"><ClipboardCheck size={18} /></span>
             <span>No pickups waiting.</span>
           </div>}
-        </div>
+        </div>}
       </section>
     </div>
   </>
