@@ -43,13 +43,22 @@ export default function OnboardingForm({ record, onDone }) {
     onDone(result)
   }
 
-  return <section className="panel p-4 sm:p-6">
-    <ol aria-label="Application steps" className="mb-5 flex flex-wrap gap-2">
-      {steps.map((heading, index) => <li key={heading} aria-current={step === index ? 'step' : undefined}>
-        <Badge dot={false}>{index + 1 + '. ' + heading}</Badge>
-      </li>)}
+  return <section className="panel p-5 sm:p-7">
+    <ol aria-label="Application steps" className="mb-6 flex flex-wrap gap-2 border-b border-line pb-5">
+      {steps.map((heading, index) => {
+        const tone = step === index
+          ? 'bg-ink text-white shadow-xs'
+          : index < step
+            ? 'bg-accent-soft text-[#b8460b] ring-1 ring-inset ring-accent/30'
+            : 'border border-line bg-white text-muted'
+        return <li key={heading} aria-current={step === index ? 'step' : undefined}>
+          <span className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold ${tone}`}>
+            {index + 1 + '. ' + heading}
+          </span>
+        </li>
+      })}
     </ol>
-    <h2 className="mb-4 text-lg font-bold">{steps[step]}</h2>
+    <h2 className="mb-5 text-lg font-bold tracking-tight text-ink">{steps[step]}</h2>
     <Form key={step} label={step === 4 ? 'Submit application' : 'Continue'} success={step === 4 ? 'Submitted for review' : null}
       onSave={next}>
       {step === 0 && <>
@@ -65,7 +74,7 @@ export default function OnboardingForm({ record, onDone }) {
         <Field label={policy.gstRequired ? 'Dummy GSTIN' : 'Dummy GSTIN (optional)'} maxLength={15} value={kyc.gstin} required={policy.gstRequired}
           pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z]"
           onChange={(event) => setKyc({ ...kyc, gstin: event.target.value })} />
-        <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" className="accent-ink" required checked={dummy}
+        <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" className="accent-accent" required checked={dummy}
           onChange={(event) => setDummy(event.target.checked)} /> I am using sample files and identifiers for onboarding evaluation.</label>
         <div className="sm:col-span-2">
           {policy.requiredDocuments.includes('IDENTITY') &&
@@ -97,7 +106,7 @@ export default function OnboardingForm({ record, onDone }) {
             {store.hours.map((day) => <li key={day.day}>{day.day + ': ' + (day.closed ? 'Closed' : day.opens + ' - ' + day.closes)}</li>)}
           </ul>
         </div>
-        <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" className="accent-ink" name="finalDummy" required />
+        <label className="flex gap-2 text-sm sm:col-span-2"><input type="checkbox" className="accent-accent" name="finalDummy" required />
           I confirm the application uses dummy identity information and documents.</label>
       </>}
       {step > 0 && <div className="sm:col-span-2">

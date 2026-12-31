@@ -59,34 +59,41 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
     </div>
     {locationError && <p role="alert" className="text-sm text-red-700">{locationError}</p>}
     <p className="text-xs text-muted">{draft ? 'Click to add vertices. Drag an existing vertex to reposition it.' : 'Click the map or drag the pin to mark the exact shop location.'}</p>
-    <div className="overflow-hidden rounded-xl border border-line">
+    <div className="overflow-hidden rounded-xl border border-line shadow-xs">
       <CoverageMap coverage={mapCoverage} draft={draft} onCenterChange={setCenter}
         onAddPoint={(point) => setDraft((current) => current && current.points.length < 20
           ? { ...current, points: [...current.points, point] } : current)}
         onMovePoint={(index, point) => setDraft((current) => current &&
           ({ ...current, points: current.points.map((value, i) => i === index ? point : value) }))} />
     </div>
-    <div className="flex flex-wrap gap-4 text-xs text-muted"><span>Green: delivery radius</span><span>Red: excluded areas</span></div>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-bold">Excluded areas</h3>
+    <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-muted">
+      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1">
+        <span className="size-2 rounded-full bg-[#28734a]" aria-hidden="true" /> Green: delivery radius
+      </span>
+      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1">
+        <span className="size-2 rounded-full bg-[#a9362e]" aria-hidden="true" /> Red: excluded areas
+      </span>
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+      <h3 className="text-base font-bold tracking-tight text-ink">Excluded areas</h3>
       {!draft && <Button disabled={exclusions.length >= 6} onClick={() => start({ id: crypto.randomUUID(), name: '', points: [] })}><Plus size={15} /> Draw area</Button>}
     </div>
-    {draft ? <div className="rounded-xl border border-line p-4">
+    {draft ? <div className="rounded-xl border border-line bg-canvas/50 p-4">
       <Field label="Area name" maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-      <p className="my-2 text-xs text-muted">{draft.points.length} of 20 vertices. Three are required.</p>
+      <p className="my-2.5 text-xs text-muted">{draft.points.length} of 20 vertices. Three are required.</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="danger" onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={!draft.points.length}>Remove last vertex</Button>
         <Button onClick={() => start(null)}>Cancel area</Button>
         <Button variant="primary" onClick={saveArea} disabled={!draft.name.trim() || draft.points.length < 3}>Save area</Button>
       </div>
-    </div> : exclusions.length ? <ul className="divide-y divide-line rounded-xl border border-line px-4">
-      {exclusions.map((area) => <li key={area.id} className="flex items-center justify-between gap-2 py-2">
-        <span className="break-all text-sm">{area.name}</span><div className="flex gap-1">
-          <Button aria-label={'Edit ' + area.name} variant="ghost" onClick={() => start(area)}><Pencil size={16} /></Button>
-          <Button aria-label={'Remove ' + area.name} variant="danger"
-            onClick={() => onChange({ ...value, exclusions: exclusions.filter(({ id }) => id !== area.id) })}><Trash2 size={16} /></Button>
+    </div> : exclusions.length ? <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+      {exclusions.map((area) => <li key={area.id} className="flex items-center justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-canvas/50">
+        <span className="break-all text-sm font-medium text-ink">{area.name}</span><div className="flex gap-1.5">
+          <Button className="min-h-8 p-1.5" aria-label={'Edit ' + area.name} variant="ghost" onClick={() => start(area)}><Pencil size={15} /></Button>
+          <Button className="min-h-8 p-1.5" aria-label={'Remove ' + area.name} variant="danger"
+            onClick={() => onChange({ ...value, exclusions: exclusions.filter(({ id }) => id !== area.id) })}><Trash2 size={15} /></Button>
         </div>
       </li>)}
-    </ul> : <p className="text-sm text-muted">No exclusions configured.</p>}
+    </ul> : <p className="rounded-xl border border-line bg-canvas/40 px-4 py-3 text-sm text-muted">No exclusions configured.</p>}
   </div>
 }

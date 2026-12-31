@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Button } from '../../components/ui'
@@ -60,10 +61,12 @@ export function AuthProvider({ children }) {
 export const useAuth = () => useContext(AuthContext)
 
 export function SessionStatus({ loading, error, retry }) {
-  return <div className="grid min-h-dvh place-items-center p-4">
-    <div className="panel p-5 text-center text-sm">
-      {loading ? <p role="status">Checking your session…</p> : <>
-        <p role="alert" className="mb-3 text-red-700">{error}</p>
+  return <div className="grid min-h-dvh place-items-center bg-white p-4">
+    <div className="panel max-w-sm p-6 text-center text-sm">
+      {loading ? <p role="status" className="inline-flex items-center gap-2.5 text-muted">
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Checking your session…
+      </p> : <>
+        <p role="alert" className="mb-4 text-red-700">{error}</p>
         <Button onClick={retry}>Try again</Button>
       </>}
     </div>

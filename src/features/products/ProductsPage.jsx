@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Ban, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { Badge, Button, Dialog, Form, PageHeader } from '../../components/ui'
 import RemoteTable from '../catalog/RemoteTable'
@@ -16,16 +17,16 @@ export default function ProductsPage() {
 
   return <>
     <PageHeader title="Products" description="Manage products and stock across your stores."
-      action={<Button variant="primary" onClick={() => setEditor({})}>Add product</Button>} />
+      action={<Button variant="primary" onClick={() => setEditor({})}><Plus size={16} aria-hidden="true" /> Add product</Button>} />
     <RemoteTable path="products" version={version} filters={['PENDING','APPROVED','REJECTED','INACTIVE']} columns={[
-      { key: 'name', label: 'Product', render: (row) => <strong>{row.name}</strong> },
-      { key: 'categoryName', label: 'Category' },
+      { key: 'name', label: 'Product', render: (row) => <strong className="font-semibold text-ink">{row.name}</strong> },
+      { key: 'categoryName', label: 'Category', render: (row) => <span className="text-muted">{row.categoryName || '—'}</span> },
       { key: 'status', label: 'Approval', render: (row) => <Badge>{row.status}</Badge> },
-      { key: 'reason', label: 'Review reason' },
-      { key: 'actions', label: 'Actions', render: (row) => <div className="flex flex-wrap gap-1">
-        <Button onClick={() => setEditor(row)}>Edit</Button>
-        {row.status !== 'INACTIVE' && <Button variant="danger" onClick={() => setConfirmation({ row, deleting: false })}>Deactivate</Button>}
-        <Button variant="danger" onClick={() => setConfirmation({ row, deleting: true })}>Delete</Button>
+      { key: 'reason', label: 'Review reason', render: (row) => <span className="text-muted">{row.reason || '—'}</span> },
+      { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-1.5">
+        <Button className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setEditor(row)}><Pencil size={13} aria-hidden="true" /> Edit</Button>
+        {row.status !== 'INACTIVE' && <Button variant="danger" className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setConfirmation({ row, deleting: false })}><Ban size={13} aria-hidden="true" /> Deactivate</Button>}
+        <Button variant="danger" className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setConfirmation({ row, deleting: true })}><Trash2 size={13} aria-hidden="true" /> Delete</Button>
       </div> },
     ]} />
     {editor && <Dialog title={editor.id ? 'Edit product' : 'Add product'} onClose={close} wide>

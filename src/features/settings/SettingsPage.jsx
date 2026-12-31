@@ -10,12 +10,14 @@ export default function SettingsPage() {
   const [confirming, setConfirming] = useState(false)
   return <>
     <PageHeader title="Settings" description="Manage your seller account and session." />
-    <AccountProfile />
-    <BankProfile />
-    <section className="panel mt-4 flex max-w-3xl items-center justify-between gap-3 p-5 sm:p-6">
-      <h2 className="text-sm font-bold">Session</h2>
-      <Button onClick={() => setConfirming(true)}><LogOut size={16} /> Log out</Button>
-    </section>
+    <div className="max-w-4xl space-y-5">
+      <AccountProfile />
+      <BankProfile />
+      <section className="panel flex items-center justify-between gap-3 p-6">
+        <h2 className="text-base font-bold tracking-tight text-ink">Session</h2>
+        <Button onClick={() => setConfirming(true)}><LogOut size={16} /> Log out</Button>
+      </section>
+    </div>
     {confirming && <ConfirmDialog title="Log out?" message="You’ll need to sign in again to access your seller workspace."
       action="Log out" onClose={() => setConfirming(false)} onConfirm={signOut} />}
   </>

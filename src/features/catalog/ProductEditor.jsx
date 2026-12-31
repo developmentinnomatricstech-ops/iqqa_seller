@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Checkbox, Field, Form, SelectField } from '../../components/ui'
 import { read, saveProductEditor } from './api'
 import ProductPhotos from './ProductPhotos'
@@ -54,10 +55,12 @@ export default function ProductEditor({ record, stores, selectedStore, onSave, o
     return () => { active = false }
   }, [id, attempt])
 
-  if (failure) return <div className="space-y-2"><p role="alert" className="text-red-700">{failure}</p>
+  if (failure) return <div className="space-y-3"><p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{failure}</p>
     <Button onClick={() => { setFailure(''); retry((value) => value + 1) }}>Retry</Button>
   </div>
-  if (!initial) return <p role="status">Loading product form…</p>
+  if (!initial) return <div role="status" className="flex items-center justify-center gap-2.5 py-10 text-sm text-muted">
+    <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading product form…
+  </div>
 
   return <ProductForm {...initial} stores={stores} selectedStore={selectedStore} onSave={onSave} onClose={onClose} onSaving={onSaving} />
 }
@@ -117,28 +120,28 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
   return <Form onClose={onClose} onSave={save} lockWhileSaving
     label={resubmit ? 'Resubmit for approval' : product ? 'Save changes' : 'Submit for approval'}
     success={!product || resubmit ? 'Product submitted for approval' : 'Product saved'}>
-    <h3 className="font-bold sm:col-span-2">Product details</h3>
-    {!categories.length && <p className="text-sm text-muted sm:col-span-2">An admin must activate a category before you can add a product.</p>}
+    <h3 className="text-base font-bold tracking-tight text-ink sm:col-span-2">Product details</h3>
+    {!categories.length && <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted sm:col-span-2">An admin must activate a category before you can add a product.</p>}
     <Field label="Product name" name="name" maxLength={150} required defaultValue={product?.name} />
     <Field label="Brand" name="brand" maxLength={100} defaultValue={product?.brand} />
     <SelectField label="Category" required value={categoryId} placeholder="Choose a category" options={categories}
       onChange={(event) => { setCategory(event.target.value); setSubcategory('') }} />
     <SelectField label="Subcategory" value={subcategoryId} placeholder="No subcategory" disabled={!categoryId}
       options={subcategories} onChange={(event) => setSubcategory(event.target.value)} />
-    <Field label="Description" full><textarea className="control" name="description" maxLength={1500} required defaultValue={product?.description} /></Field>
+    <Field label="Description" full><textarea className="control" name="description" rows={3} maxLength={1500} required defaultValue={product?.description} /></Field>
     <Checkbox label="Available in catalog" name="available" defaultChecked={product?.available ?? true} />
 
     <ProductPhotos photos={photos} onChange={setPhotos} />
 
-    <section className="space-y-3 sm:col-span-2">
+    <section className="space-y-4 border-t border-line pt-5 sm:col-span-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Variants, prices and stock</h3>
-        <Button disabled={variants.length >= 12} onClick={() => setVariants((current) => [...current, freshVariant()])}>Add variant</Button>
+        <h3 className="text-base font-bold tracking-tight text-ink">Variants, prices and stock</h3>
+        <Button disabled={variants.length >= 12} onClick={() => setVariants((current) => [...current, freshVariant()])}><Plus size={15} aria-hidden="true" /> Add variant</Button>
       </div>
       <SelectField label="Store for pricing and stock" options={stores.map(({ id, store }) => ({ id, name: store.name }))}
         value={storeId} placeholder="Choose a store" onChange={(event) => setStoreId(event.target.value)} />
-      <p className="text-sm text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
-      {!storeId && <p className="text-sm text-muted">Select a store to set prices and stock.</p>}
+      <p className="text-xs text-muted">Pack sizes are shared across stores. Prices and stock are saved separately for each store.</p>
+      {!storeId && <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted">Select a store to set prices and stock.</p>}
       {variants.map((variant, index) => {
         const key = inventoryKey(storeId, variant.id)
         const saved = initialInventory.get(key)
@@ -147,18 +150,20 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
         const changeStock = (fields) => setDraftStock((current) => ({
           ...current, [key]: { ...(current[key] ?? values), ...fields },
         }))
-        return <div key={variant.id} className="space-y-3 rounded-xl border border-line p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold">{variants.length === 1 ? 'Default variant' : `Variant ${index + 1}`}</h4>
-            {variants.length > 1 && <Button variant="danger"
-              onClick={() => setVariants((current) => current.filter(({ id }) => id !== variant.id))}>Remove variant</Button>}
+        return <div key={variant.id} className="overflow-hidden rounded-xl border border-line bg-canvas/40">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-4 py-2.5">
+            <h4 className="text-sm font-semibold text-ink">{variants.length === 1 ? 'Default variant' : `Variant ${index + 1}`}</h4>
+            {variants.length > 1 && <Button variant="danger" className="min-h-8 px-2.5 py-1 text-xs"
+              onClick={() => setVariants((current) => current.filter(({ id }) => id !== variant.id))}><Trash2 size={13} aria-hidden="true" /> Remove variant</Button>}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Pack size / variant label" maxLength={80} placeholder={variants.length === 1 ? 'Standard, or 500 g' : 'e.g. 500 g'}
-              value={variant.label} required={variants.length > 1} onChange={(event) => editVariant(variant.id, { label: event.target.value })} />
-            <SelectField label="Unit" options={units} value={variant.unit} onChange={(event) => editVariant(variant.id, { unit: event.target.value })} />
+          <div className="space-y-4 p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Pack size / variant label" maxLength={80} placeholder={variants.length === 1 ? 'Standard, or 500 g' : 'e.g. 500 g'}
+                value={variant.label} required={variants.length > 1} onChange={(event) => editVariant(variant.id, { label: event.target.value })} />
+              <SelectField label="Unit" options={units} value={variant.unit} onChange={(event) => editVariant(variant.id, { unit: event.target.value })} />
+            </div>
+            {storeId && <StoreFields values={values} configured={Boolean(saved || draft)} onChange={changeStock} />}
           </div>
-          {storeId && <StoreFields values={values} configured={Boolean(saved || draft)} onChange={changeStock} />}
         </div>
       })}
     </section>
@@ -178,15 +183,17 @@ function StoreFields({ values, configured, onChange }) {
       <Field label="Selling price (₹)" inputMode="decimal" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
       <Field label="Stock quantity" inputMode="numeric" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
     </div>
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <label className="flex items-center gap-2">
-        <input className="size-4 accent-ink" type="checkbox" checked={values.available}
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm">
+      <label className="flex items-center gap-2 font-medium text-ink">
+        <input className="size-4 accent-accent" type="checkbox" checked={values.available}
           onChange={(event) => onChange({ available: event.target.checked })} />
         Available at this store
       </label>
-      <Badge>{status}</Badge>
-      <span className="text-muted">{discount == null ? 'Discount —' : `${discount}% discount`}</span>
-      {!configured && <Button onClick={() => onChange({})}>Add inventory</Button>}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Badge>{status}</Badge>
+        <span className="text-xs font-medium tabular-nums text-muted">{discount == null ? 'Discount —' : `${discount}% discount`}</span>
+        {!configured && <Button className="min-h-8 px-2.5 py-1 text-xs" onClick={() => onChange({})}>Add inventory</Button>}
+      </div>
     </div>
   </>
 }

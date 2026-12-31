@@ -8,9 +8,9 @@ const maxBytes = 4 * 1024 * 1024
 
 function ImageFilePicker({ label, multiple = false, onChange }) {
   return <Field label={label}>
-    <span className="control relative flex items-center gap-2 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
-      <ImagePlus size={16} className="shrink-0" aria-hidden="true" />
-      <span>{multiple ? 'Choose images' : 'Choose image'}</span>
+    <span className="control relative flex cursor-pointer items-center gap-2 bg-canvas/50 transition-colors hover:border-muted/50 hover:bg-canvas focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+      <ImagePlus size={16} className="shrink-0 text-muted" aria-hidden="true" />
+      <span className="font-medium">{multiple ? 'Choose images' : 'Choose image'}</span>
       <input className="absolute inset-0 size-full cursor-pointer opacity-0" type="file"
         aria-label={label} accept={accept} multiple={multiple} onChange={onChange} />
     </span>
@@ -51,19 +51,19 @@ export default function ProductPhotos({ photos, onChange }) {
     onChange(next)
   }
 
-  return <section className="space-y-3 sm:col-span-2">
-    <h3 className="font-bold">Images</h3>
+  return <section className="space-y-3 border-t border-line pt-5 sm:col-span-2">
+    <h3 className="text-base font-bold tracking-tight text-ink">Images</h3>
     {photos.length > 0 && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {photos.map((photo, index) => <div key={photo.key} className="min-w-0 space-y-2 rounded-xl border border-line p-2">
+      {photos.map((photo, index) => <div key={photo.key} className="min-w-0 space-y-2.5 rounded-xl border border-line bg-canvas/40 p-2.5">
         <PhotoPreview photo={photo} index={index} />
-        <div className="flex flex-wrap items-center gap-1">
-          {index === 0 ? <Badge>Primary</Badge> : <Button className="px-2" title="Set as primary" aria-label={`Set image ${index + 1} as primary`} onClick={() => move(index, 0)}><Star size={15} /></Button>}
-          <Button className="px-2" disabled={index === 0} aria-label={`Move image ${index + 1} left`} onClick={() => move(index, index - 1)}><ArrowLeft size={15} /></Button>
-          <Button className="px-2" disabled={index === photos.length - 1} aria-label={`Move image ${index + 1} right`} onClick={() => move(index, index + 1)}><ArrowRight size={15} /></Button>
-          <Button variant="danger" className="px-2" title="Remove image" aria-label={`Remove image ${index + 1}`} onClick={() => {
+        <div className="flex flex-wrap items-center gap-1.5">
+          {index === 0 ? <Badge>Primary</Badge> : <Button className="min-h-8 px-2" title="Set as primary" aria-label={`Set image ${index + 1} as primary`} onClick={() => move(index, 0)}><Star size={14} /></Button>}
+          <Button className="min-h-8 px-2" disabled={index === 0} aria-label={`Move image ${index + 1} left`} onClick={() => move(index, index - 1)}><ArrowLeft size={14} /></Button>
+          <Button className="min-h-8 px-2" disabled={index === photos.length - 1} aria-label={`Move image ${index + 1} right`} onClick={() => move(index, index + 1)}><ArrowRight size={14} /></Button>
+          <Button variant="danger" className="ml-auto min-h-8 px-2" title="Remove image" aria-label={`Remove image ${index + 1}`} onClick={() => {
             setError('')
             onChange(photos.filter((item) => item.key !== photo.key))
-          }}><Trash2 size={15} /></Button>
+          }}><Trash2 size={14} /></Button>
         </div>
         <ImageFilePicker label={`Replace image ${index + 1}`} onChange={(event) => choose(event, index)} />
       </div>)}

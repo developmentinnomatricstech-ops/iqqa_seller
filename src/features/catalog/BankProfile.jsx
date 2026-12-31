@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Landmark, Loader2 } from 'lucide-react'
 import { Button, Field, Form } from '../../components/ui'
 import { ist, read, update } from './api'
 
@@ -16,28 +17,40 @@ export default function BankProfile() {
     }).catch((error) => { if (active) setFailure(error.message) })
     return () => { active = false }
   }, [version])
-  return <section className="panel mt-4 max-w-3xl space-y-4 p-5">
-    <h2 className="font-bold">Bank account and activity</h2>
-    {failure && <div><p role="alert" className="text-red-700">{failure}</p><Button onClick={() => { setFailure(''); setVersion(version + 1) }}>Retry</Button></div>}
-    {!ready && !failure && <p role="status">Loading banking information...</p>}
+  return <section className="panel space-y-5 p-6">
+    <h2 className="border-b border-line pb-3 text-base font-bold tracking-tight text-ink">Bank account and activity</h2>
+    {failure && <div className="space-y-3"><p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{failure}</p><Button onClick={() => { setFailure(''); setVersion(version + 1) }}>Retry</Button></div>}
+    {!ready && !failure && <div role="status" className="flex items-center gap-2 text-sm text-muted">
+      <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading banking information...
+    </div>}
     {ready && <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm">{record ? 'Account ending in ' + record.lastFour : 'No bank account saved.'}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas/60 px-4 py-3.5">
+        <div className="flex items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink">
+            <Landmark size={17} aria-hidden="true" />
+          </span>
+          <p className="text-sm font-medium text-ink">{record ? 'Account ending in ' + record.lastFour : 'No bank account saved.'}</p>
+        </div>
         {!editing && <Button onClick={() => setEditing(true)}>Enter bank details</Button>}
       </div>
-      {editing && <Form onClose={() => setEditing(false)} onSave={async (fields) => {
-        setRecord(await update('bank', Object.fromEntries(fields)))
-        setEditing(false); setVersion(version + 1)
-      }}>
-        <Field label="Account holder" name="holder" required maxLength={140} />
-        <Field label="Bank name" name="bank" required maxLength={120} />
-        <Field label="Account number" name="accountNumber" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{8,20}" required />
-        <Field label="IFSC" name="ifsc" required maxLength={11} />
-      </Form>}
-      <h3 className="text-sm font-bold">Recent activity</h3>
-      <ul className="divide-y divide-line">{history.map((event) => <li key={event.id} className="py-2 text-sm">
-        {event.event.replaceAll('_', ' ')} <span className="text-muted">{ist(event.createdAt)}</span>
-      </li>)}</ul>
+      {editing && <div className="rounded-xl border border-line bg-canvas/30 p-4">
+        <Form onClose={() => setEditing(false)} onSave={async (fields) => {
+          setRecord(await update('bank', Object.fromEntries(fields)))
+          setEditing(false); setVersion(version + 1)
+        }}>
+          <Field label="Account holder" name="holder" required maxLength={140} />
+          <Field label="Bank name" name="bank" required maxLength={120} />
+          <Field label="Account number" name="accountNumber" type="password" inputMode="numeric" autoComplete="off" pattern="[0-9]{8,20}" required />
+          <Field label="IFSC" name="ifsc" required maxLength={11} />
+        </Form>
+      </div>}
+      <div className="space-y-2.5">
+        <h3 className="text-xs font-bold uppercase tracking-[0.08em] text-muted">Recent activity</h3>
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">{history.map((event) => <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+          <span className="font-medium capitalize text-ink">{event.event.replaceAll('_', ' ')}</span>
+          <span className="text-xs tabular-nums text-muted">{ist(event.createdAt)}</span>
+        </li>)}</ul>
+      </div>
     </>}
   </section>
 }

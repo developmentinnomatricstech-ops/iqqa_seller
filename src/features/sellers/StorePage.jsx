@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { Button, Dialog, PageHeader } from '../../components/ui'
 import { create, update } from '../catalog/api'
@@ -10,8 +11,8 @@ export default function StorePage({ tab }) {
   return <>
     <PageHeader title={tab === 'coverage' ? 'Delivery Coverage' : 'Business Profile'}
       description={selectedStore?.store.name || 'Manage stock, location and hours for each store.'}
-      action={<Button variant="primary" onClick={() => setAdding(true)}>Add store</Button>} />
-    {selectedStore && <section className="panel max-w-4xl p-5">
+      action={<Button variant="primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Add store</Button>} />
+    {selectedStore && <section className="panel max-w-5xl p-6 sm:p-7">
       <StoreEditor key={selectedStore.id} record={selectedStore} mode={tab === 'coverage' ? 'coverage' : 'profile'}
         onSave={async (data) => {
           const saved = await update('stores/' + selectedStore.id, data)

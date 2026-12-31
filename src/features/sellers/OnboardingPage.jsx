@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge, Button, PageHeader } from '../../components/ui'
 import { useAuth } from '../auth/AuthContext'
@@ -31,14 +32,16 @@ export default function OnboardingPage() {
   const inactive = record?.approvalStatus === 'APPROVED' && record.operationalStatus === 'INACTIVE'
   const locked = record && (record.status === 'SUSPENDED' || record.status === 'APPROVED' ||
     (record.status === 'PENDING' && record.submittedAt))
-  return <main className="mx-auto max-w-5xl px-4 py-6 sm:px-7">
+  return <main className="mx-auto max-w-5xl px-4 py-7 sm:px-7">
     <PageHeader title="Seller onboarding" description="Set up your shop and submit it for manual review."
       action={<Button onClick={signOut}>Log out</Button>} />
-    {loading ? <p role="status" className="panel p-5 text-sm">Loading your application...</p> :
-      error ? <div className="panel p-5"><p role="alert" className="mb-3 text-sm text-red-700">{error}</p>
+    {loading ? <div role="status" className="panel flex items-center justify-center gap-2.5 p-10 text-sm text-muted">
+      <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading your application...
+    </div> :
+      error ? <div className="panel p-6"><p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
         <Button onClick={() => load()}>Try again</Button></div> :
       <>
-        {(locked || record.status === 'REJECTED') && <section className="panel mb-4 space-y-3 p-5">
+        {(locked || record.status === 'REJECTED') && <section className="panel mb-5 space-y-3 p-6">
           <Badge>{inactive ? 'Inactive' : record.status[0] + record.status.slice(1).toLowerCase()}</Badge>
           <p className="text-sm">{
             inactive ? 'Your application is approved. Admin must enable operations.' : { PENDING: 'Your application is awaiting review.', REJECTED: 'Update your details or documents and submit the application again.',

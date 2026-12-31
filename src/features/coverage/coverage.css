@@ -1,6 +1,6 @@
 .coverage-map.leaflet-container {
-  background-color: #f2f2ee;
-  background-image: linear-gradient(#e3e6dd 1px, transparent 1px), linear-gradient(90deg, #e3e6dd 1px, transparent 1px);
+  background-color: #f7f7f7;
+  background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -15,4 +15,4 @@
   box-shadow: 0 1px 4px #0005;
 }
 
-.shop-map-pin span { background: #191918; width: 19px; height: 19px; }
+.shop-map-pin span { background: #0f0f0f; width: 19px; height: 19px; }

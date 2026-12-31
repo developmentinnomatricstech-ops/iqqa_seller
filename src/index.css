@@ -2,28 +2,28 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
-  --color-ink: #191918;
-  --color-muted: #696864;
-  --color-line: #eae8e4;
-  --color-canvas: #faf9f7;
+  --color-ink: #0f0f0f;
+  --color-muted: #5c5c5c;
+  --color-line: #e5e5e5;
+  --color-canvas: #f7f7f7;
   --color-accent: #ed712b;
-  --color-accent-soft: #fff0e5;
+  --color-accent-soft: #fff2ea;
 }
 
 @layer base {
-  body { @apply m-0 min-w-72 bg-canvas text-ink antialiased; }
+  body { @apply m-0 min-w-72 bg-white text-ink antialiased selection:bg-accent-soft selection:text-[#b8460b]; }
   button, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
 }
 
 @layer components {
-  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_2px_8px_#201a1406]; }
-  .control { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-canvas; }
-  .field-label { @apply mb-1.5 block text-sm font-semibold; }
-  .table-head { @apply bg-[#faf9f7] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
-  .table-cell { @apply px-4 py-3.5 text-sm; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-[#a34216]; }
+  .panel { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_#0000000a,0_8px_24px_-12px_#00000012]; }
+  .control { @apply w-full min-h-[38px] rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/80 transition-[border-color,box-shadow,background-color] hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted; }
+  .field-label { @apply mb-1.5 block text-[13px] font-semibold text-ink; }
+  .table-head { @apply border-b border-line bg-[#f7f7f7] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
+  .table-cell { @apply px-5 py-3.5 align-middle text-sm; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-accent; }
 }
 
 @keyframes enter {

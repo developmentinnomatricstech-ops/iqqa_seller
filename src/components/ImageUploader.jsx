@@ -35,12 +35,12 @@ export default function ImageUploader({ images, onChange, multiple = false, labe
     <span className="field-label">{label}</span>
     <div className="flex flex-wrap items-center gap-2">
       {images.map((image, index) => <div key={`${index}-${image.slice(-18)}`} className="relative">
-        <ImageThumb src={image} className="size-16" />
-        <Button variant="danger" aria-label={`Remove image ${index + 1}`} className="absolute -right-1 -top-1 p-0.5"
-          onClick={() => onChange(images.filter((_, item) => item !== index))}><X size={13} /></Button>
+        <ImageThumb src={image} className="size-16 rounded-xl" />
+        <Button variant="danger" aria-label={`Remove image ${index + 1}`} className="absolute -right-1.5 -top-1.5 min-h-0 rounded-full p-1"
+          onClick={() => onChange(images.filter((_, item) => item !== index))}><X size={12} /></Button>
       </div>)}
-      <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 py-3 text-sm hover:bg-canvas focus-within:ring-2 focus-within:ring-accent">
-        <Upload size={16} />{reading ? 'Reading image…' : 'Upload image'}
+      <label className="relative flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-line bg-canvas/50 px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-muted/50 hover:bg-canvas focus-within:ring-2 focus-within:ring-accent">
+        <Upload size={16} className="text-muted" />{reading ? 'Reading image…' : 'Upload image'}
         <input className="absolute inset-0 w-full cursor-pointer opacity-0" aria-label={`Upload ${label.toLowerCase()}`} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple={multiple} onChange={upload} disabled={reading} />
       </label>
     </div>

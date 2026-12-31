@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ClipboardCheck, KeyRound, Loader2, RefreshCw, ShoppingBag } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { Badge, Button, ImageThumb, PageHeader } from '../../components/ui'
 import { listOrders, pickupCode, prepareOrder } from './orders.service'
@@ -38,29 +39,51 @@ function StoreOrders({ storeId, pickups }) {
   return <>
     <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'} action={<Button onClick={() => {
       setError(''); setCode(null); refresh((value) => value + 1)
-    }}>Refresh</Button>} />
-    {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
-    {!rows && !error && <p role="status">Loading orders…</p>}
-    {rows?.length === 0 && <p>No orders for this store.</p>}
+    }}><RefreshCw size={15} aria-hidden="true" /> Refresh</Button>} />
+    {error && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+    {!rows && !error && <div role="status" className="panel flex items-center justify-center gap-2.5 px-6 py-14 text-sm text-muted">
+      <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading orders…
+    </div>}
+    {rows?.length === 0 && <div className="panel flex flex-col items-center gap-3 px-6 py-14 text-center text-sm text-muted">
+      <span className="grid size-11 place-items-center rounded-full border border-line bg-canvas text-muted">
+        {pickups ? <ClipboardCheck size={20} /> : <ShoppingBag size={20} />}
+      </span>
+      <span>No orders for this store.</span>
+    </div>}
     <div className="grid gap-4">
-      {rows?.map((row) => <article key={row.id} className="panel space-y-3 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <strong>{row.storeName}{row.orderNumber ? ` · Order #${row.orderNumber}` : ''}</strong>
-          <Badge>{(row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status).replaceAll('_', ' ')}</Badge>
-        </div>
-        {row.paymentStatus && <Badge>{row.paymentMethod === 'RAZORPAY' ? 'Prepaid online' : row.paymentStatus === 'COLLECTED' ? 'COD collected' : 'COD pending'}</Badge>}
-        <ul className="space-y-1 text-sm">{row.items.map((item) => <li key={item.variantId} className="flex items-center gap-2">
-          <ImageThumb src={item.image} alt={item.name} />
-          {item.name} · {item.label} × {item.quantity} · ₹{(item.pricePaise / 100).toFixed(2)}
-        </li>)}</ul>
-        {(pickups ? row.status === 'PACKED' : ['NEW', 'PREPARING'].includes(row.status)) &&
-          <Button variant="primary" disabled={busy !== null} onClick={() => act(row)}>
-            {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
-          </Button>}
-        {code?.id === row.id && row.status === 'PACKED' && <p role="status" className="font-semibold">
-          Pickup code {code.code} · Expires {new Date(code.expiresAt).toLocaleTimeString()}
-        </p>}
-      </article>)}
+      {rows?.map((row) => {
+        const showAction = pickups ? row.status === 'PACKED' : ['NEW', 'PREPARING'].includes(row.status)
+        const showCode = code?.id === row.id && row.status === 'PACKED'
+        return <article key={row.id} className="panel overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/50 px-5 py-3.5">
+            <strong className="text-sm font-bold tracking-tight text-ink">{row.storeName}{row.orderNumber ? ` · Order #${row.orderNumber}` : ''}</strong>
+            <div className="flex flex-wrap items-center gap-2">
+              {row.paymentStatus && <Badge>{row.paymentMethod === 'RAZORPAY' ? 'Prepaid online' : row.paymentStatus === 'COLLECTED' ? 'COD collected' : 'COD pending'}</Badge>}
+              <Badge>{(row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status).replaceAll('_', ' ')}</Badge>
+            </div>
+          </div>
+          <ul className="divide-y divide-line px-5">{row.items.map((item) => <li key={item.variantId} className="flex items-center justify-between gap-3 py-3 text-sm">
+            <div className="flex min-w-0 items-center gap-3">
+              <ImageThumb src={item.image} alt={item.name} className="size-11 rounded-xl" />
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-ink">{item.name}</p>
+                <p className="text-xs text-muted">{item.label} × {item.quantity}</p>
+              </div>
+            </div>
+            <span className="shrink-0 font-semibold tabular-nums text-ink">₹{(item.pricePaise / 100).toFixed(2)}</span>
+          </li>)}</ul>
+          {(showAction || showCode) && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/30 px-5 py-3.5">
+            {showAction && <Button variant="primary" disabled={busy !== null} onClick={() => act(row)}>
+              {busy === row.id && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+              {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
+            </Button>}
+            {showCode && <p role="status" className="inline-flex items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3.5 py-2 text-sm font-semibold tabular-nums text-[#b8460b]">
+              <KeyRound size={15} className="text-accent" aria-hidden="true" />
+              Pickup code {code.code} · Expires {new Date(code.expiresAt).toLocaleTimeString()}
+            </p>}
+          </div>}
+        </article>
+      })}
     </div>
   </>
 }

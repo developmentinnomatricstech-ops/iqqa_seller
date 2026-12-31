@@ -26,13 +26,13 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
   return <div className="space-y-3">
     {types.map((purpose) => {
       const file = files.find((item) => item.purpose === purpose)
-      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3">
-        <div className="text-sm font-semibold">{fileNames[purpose]}
-          {required.includes(purpose) && <span className="ml-2 text-xs text-muted">Required</span>}
-          <p className="text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
+      return <div key={purpose} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas/40 p-3.5 transition-colors hover:bg-canvas/70">
+        <div className="text-sm font-semibold text-ink">{fileNames[purpose]}
+          {required.includes(purpose) && <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-[#b8460b]">Required</span>}
+          <p className="mt-0.5 text-xs font-normal text-muted">{file ? Math.ceil(file.size_bytes / 1024) + ' KB uploaded' : 'Awaiting file'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {onUpload && <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="max-w-52 text-xs" disabled={!!busy}
+          {onUpload && <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="max-w-52 text-xs text-muted file:mr-2.5 file:rounded-lg file:border file:border-line file:bg-white file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-canvas" disabled={!!busy}
             accept={isStoreImage(purpose) ? 'image/jpeg,image/png' : 'image/jpeg,image/png,application/pdf'}
             onChange={(event) => {
               const selected = event.target.files[0]
@@ -42,7 +42,7 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
               setPreview(null)
               handle(purpose, () => onUpload(purpose, selected))
             }} />}
-          {file && <Button disabled={!!busy} onClick={() => handle(purpose, async () => {
+          {file && <Button className="min-h-8 px-3 py-1.5 text-xs" disabled={!!busy} onClick={() => handle(purpose, async () => {
             const signed = await onPreview(purpose)
             setPreview({ ...signed, type: file.media_type, name: fileNames[purpose] })
           })}>Preview</Button>}
@@ -50,14 +50,14 @@ export default function FileList({ files, onPreview, onUpload, required = [], on
       </div>
     })}
     {busy && <p role="status" className="text-sm text-muted">Working on {fileNames[busy]}...</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-    {preview && <div className="rounded-lg border border-line p-3">
+    {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+    {preview && <div className="rounded-xl border border-line bg-canvas/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a className="subtle-link" href={preview.url} target="_blank" rel="noopener noreferrer">Open {preview.name}</a>
-        <Button onClick={() => setPreview(null)}>Close preview</Button>
+        <Button className="min-h-8 px-3 py-1.5 text-xs" onClick={() => setPreview(null)}>Close preview</Button>
       </div>
-      <p className="text-xs text-muted">This private link expires {preview.expiresIn} seconds after opening the preview.</p>
-      {preview.type.startsWith('image/') && <img className="mt-2 max-h-72 max-w-full" src={preview.url} alt={preview.name} referrerPolicy="no-referrer" />}
+      <p className="mt-1 text-xs text-muted">This private link expires {preview.expiresIn} seconds after opening the preview.</p>
+      {preview.type.startsWith('image/') && <img className="mt-3 max-h-72 max-w-full rounded-lg border border-line" src={preview.url} alt={preview.name} referrerPolicy="no-referrer" />}
     </div>}
   </div>
 }
