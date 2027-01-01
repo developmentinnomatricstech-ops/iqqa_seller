@@ -60,11 +60,20 @@ export default function OnboardingPage() {
       SUSPENDED: 'Your operational workspace is suspended.',
       APPROVED: 'Your application was approved.',
     }[record.status])
-  const statusTone = record?.status === 'APPROVED'
-    ? 'bg-[#eaf5ed] text-[#28603b] dark:bg-[#132a1b] dark:text-[#6ee79c]'
-    : ['REJECTED', 'SUSPENDED'].includes(record?.status)
-      ? 'bg-[#fceceb] text-[#9d3029] dark:bg-[#2e1211] dark:text-[#fca5a5]'
-      : 'bg-accent-soft text-accent'
+  const statusTone = inactive
+    ? 'bg-slate-100 text-slate-600 dark:bg-slate-800/75 dark:text-slate-300'
+    : record?.status === 'APPROVED'
+      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+      : ['REJECTED', 'SUSPENDED'].includes(record?.status)
+        ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+        : 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
+  const panelAccent = inactive
+    ? 'border-t-slate-400 dark:border-t-slate-500'
+    : record?.status === 'APPROVED'
+      ? 'border-t-emerald-500 dark:border-t-emerald-400'
+      : ['REJECTED', 'SUSPENDED'].includes(record?.status)
+        ? 'border-t-rose-500 dark:border-t-rose-400'
+        : 'border-t-amber-500 dark:border-t-amber-400'
 
   return <main className="mx-auto max-w-6xl px-3.5 py-5 pb-10 sm:px-7 sm:py-7">
     <PageHeader title="Seller onboarding" description="Set up your shop and submit it for manual review."
@@ -75,7 +84,7 @@ export default function OnboardingPage() {
       error ? <div className="panel p-4 sm:p-6"><p role="alert" className="alert-error mb-3">{error}</p>
         <Button onClick={() => load()}><RefreshCw size={15} aria-hidden="true" /> Try again</Button></div> :
       <>
-        {(locked || record.status === 'REJECTED') && <section className="panel mb-6 overflow-hidden border-t-4 border-t-accent">
+        {(locked || record.status === 'REJECTED') && <section className={`panel mb-6 overflow-hidden border-t-4 ${panelAccent}`}>
           <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-line bg-canvas/50 px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start gap-4">
               <span className={`relative grid size-12 shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-current/15 ${statusTone}`}>

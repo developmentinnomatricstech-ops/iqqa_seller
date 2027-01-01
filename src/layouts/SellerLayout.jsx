@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChartNoAxesColumnIncreasing, ChevronRight, ClipboardCheck, LayoutGrid, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ShoppingBag, Store, X } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ClipboardCheck, LayoutGrid, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ShoppingBag, Store, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
@@ -28,7 +28,7 @@ function Sidebar({ collapsed = false, onNavigate, footer }) {
         {collapsed ? <div className="mx-2 mb-2.5 border-t border-line" /> : <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{group.title}</p>}
         <div className="space-y-1">
           {group.items.map(({ path, name, icon: Icon }) => <NavLink key={path} to={path} end onClick={onNavigate} title={collapsed ? name : undefined}
-            className={({ isActive }) => `group flex min-h-10 items-center gap-3 rounded-xl text-[13.5px] transition-all lg:min-h-9.5 lg:text-[13px] ${collapsed ? 'justify-center px-2' : 'px-3 py-2'} ${isActive ? 'bg-ink font-semibold text-page shadow-xs' : 'font-medium text-muted hover:bg-canvas hover:text-ink'}`}>
+            className={({ isActive }) => `btn-animated group flex min-h-10 items-center gap-3 rounded-xl text-[13.5px] lg:min-h-9.5 lg:text-[13px] ${collapsed ? 'justify-center px-2' : 'px-3 py-2'} ${isActive ? 'bg-ink font-semibold text-page shadow-xs' : 'font-medium text-muted hover:bg-canvas hover:text-ink'}`}>
             {({ isActive }) => <>
               <Icon size={17} strokeWidth={isActive ? 2.1 : 1.8} className={`shrink-0 transition-colors ${isActive ? 'text-accent' : 'text-muted group-hover:text-accent'}`} aria-hidden="true" />
               {collapsed ? <span className="sr-only">{name}</span> : <span className="truncate">{name}</span>}
@@ -81,8 +81,6 @@ export default function SellerLayout() {
           <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden min-h-9 shrink-0 p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </Button>
-          <span className="hidden text-xs font-medium text-muted xl:inline">Workspace</span>
-          <ChevronRight className="hidden shrink-0 text-muted/70 xl:block" size={14} />
           <span className="truncate text-sm font-bold text-ink sm:text-[15px] sm:font-semibold">{page?.name || 'Seller'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
@@ -110,17 +108,17 @@ export default function SellerLayout() {
       <main key={pathname} className="enter mx-auto w-full max-w-[1550px] flex-1 px-3.5 pt-5 pb-24 sm:px-7 sm:py-7 lg:pb-7"><Outlet context={sellerAccess} /></main>
       <nav aria-label="Mobile quick navigation" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface/95 px-1 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_-8px_rgba(0,0,0,0.12)] backdrop-blur-md lg:hidden">
         {mobileQuickNav.map(({ path, name, icon: Icon }) => <NavLink key={path} to={path} end
-          className={({ isActive }) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] transition-colors ${isActive ? 'font-bold text-accent' : 'font-medium text-muted hover:text-ink'}`}>
+          className={({ isActive }) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] transition-all duration-150 active:scale-95 ${isActive ? 'font-bold text-accent' : 'font-medium text-muted hover:text-ink'}`}>
           {({ isActive }) => <>
-            <span className={`grid h-6 w-10 place-items-center rounded-full transition-colors ${isActive ? 'bg-accent-soft text-accent' : ''}`}>
+            <span className={`grid h-6 w-10 place-items-center rounded-full transition-transform duration-200 ${isActive ? 'scale-105 bg-accent-soft text-accent' : ''}`}>
               <Icon size={17} strokeWidth={isActive ? 2.2 : 1.8} aria-hidden="true" />
             </span>
             <span className="truncate">{name}</span>
           </>}
         </NavLink>)}
         <button type="button" onClick={() => setMobileOpen(true)}
-          className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-medium transition-colors ${mobileOpen || !mobileQuickNav.some((item) => item.path === pathname) ? 'font-bold text-accent' : 'text-muted hover:text-ink'}`}>
-          <span className={`grid h-6 w-10 place-items-center rounded-full transition-colors ${mobileOpen || !mobileQuickNav.some((item) => item.path === pathname) ? 'bg-accent-soft text-accent' : ''}`}>
+          className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-medium transition-all duration-150 active:scale-95 ${mobileOpen || !mobileQuickNav.some((item) => item.path === pathname) ? 'font-bold text-accent' : 'text-muted hover:text-ink'}`}>
+          <span className={`grid h-6 w-10 place-items-center rounded-full transition-transform duration-200 ${mobileOpen || !mobileQuickNav.some((item) => item.path === pathname) ? 'scale-105 bg-accent-soft text-accent' : ''}`}>
             <LayoutGrid size={17} strokeWidth={1.9} aria-hidden="true" />
           </span>
           <span>More</span>

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { io } from 'socket.io-client'
 import toast from 'react-hot-toast'
-import { getAccessToken, role } from './apiClient'
+import { getAccessToken, refreshSession, role } from './apiClient'
 
 const EVENT_CHANNEL_MAP = {
   'order:created': ['orders'],
@@ -67,6 +67,22 @@ export function emitRealtime(channels, payload = null) {
   }
 }
 
+function channelsFromEvent(eventName, payload) {
+  if (EVENT_CHANNEL_MAP[eventName]) return EVENT_CHANNEL_MAP[eventName]
+  if (eventName === 'realtime:update' || eventName === 'seller:event' || eventName === 'sync') {
+    return payload?.channels || payload?.channel || payload?.topic || payload?.resource || '*'
+  }
+  const normalized = String(eventName || '').toLowerCase()
+  const inferred = []
+  if (normalized.includes('order') || normalized.includes('pickup')) inferred.push('orders')
+  if (normalized.includes('product') || normalized.includes('inventory') || normalized.includes('stock')) inferred.push('products')
+  if (normalized.includes('store')) inferred.push('stores')
+  if (normalized.includes('seller') || normalized.includes('onboarding')) inferred.push('seller')
+  if (normalized.includes('bank')) inferred.push('bank', 'activity')
+  else if (normalized.includes('activity')) inferred.push('activity')
+  return inferred.length ? inferred : null
+}
+
 export function RealtimeProvider({ children }) {
   const [status, setStatus] = useState(() => (typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : currentStatus))
   const socketRef = useRef(null)
@@ -82,6 +98,7 @@ export function RealtimeProvider({ children }) {
     let failCount = 0
     let retryTimer = null
     let needsReconnectRefresh = false
+    let refreshingAuth = false
 
     function clearRetry() {
       if (retryTimer) {
@@ -104,7 +121,7 @@ export function RealtimeProvider({ children }) {
       retryTimer = setTimeout(() => {
         retryTimer = null
         if (!disposed && !socketRef.current?.connected) connectSocket()
-      }, 45000)
+      }, 20000)
     }
 
     function connectSocket() {
@@ -125,7 +142,7 @@ export function RealtimeProvider({ children }) {
 
       disconnectSocket()
       failCount = 0
-      const url = import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? window.location.origin : 'https://iqqabackend-production.up.railway.app')
+      const url = import.meta.env.VITE_SOCKET_URL || 'https://iqqabackend-production.up.railway.app'
       const path = import.meta.env.VITE_SOCKET_PATH || '/socket.io'
 
       const socket = io(url, {
@@ -133,10 +150,12 @@ export function RealtimeProvider({ children }) {
         auth: (callback) => callback({ token: getAccessToken(), role }),
         withCredentials: true,
         transports: ['websocket', 'polling'],
+        tryAllTransports: true,
         reconnection: true,
-        reconnectionAttempts: 2,
-        reconnectionDelay: 2000,
-        timeout: 8000,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1500,
+        reconnectionDelayMax: 15000,
+        timeout: 10000,
       })
       socketRef.current = socket
 
@@ -157,36 +176,41 @@ export function RealtimeProvider({ children }) {
         notifyStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'polling')
       })
 
-      socket.on('connect_error', () => {
+      socket.on('connect_error', (err) => {
         if (disposed) return
+        const msg = String(err?.message || '')
+        if (/unauthoriz|jwt|token|auth/i.test(msg) && !refreshingAuth) {
+          refreshingAuth = true
+          refreshSession()
+            .then(() => {
+              if (!disposed) connectSocket()
+            })
+            .catch(() => {})
+            .finally(() => { refreshingAuth = false })
+          return
+        }
         failCount += 1
         needsReconnectRefresh = true
-        if (failCount >= 2) {
+        if (failCount >= 5) {
           disconnectSocket()
           notifyStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'polling')
           scheduleRetry()
         }
       })
 
-      for (const [eventName, channels] of Object.entries(EVENT_CHANNEL_MAP)) {
-        socket.on(eventName, (payload) => {
-          emitRealtime(channels, payload)
-          if (eventName === 'order:created' || eventName === 'sub-order:created') {
-            const now = Date.now()
-            if (now - lastOrderToast.current > 4000) {
-              lastOrderToast.current = now
-              toast.success('New order received')
-            }
+      socket.onAny((eventName, payload) => {
+        const channels = channelsFromEvent(eventName, payload)
+        if (!channels) return
+        emitRealtime(channels, payload)
+        const lower = String(eventName || '').toLowerCase()
+        if ((lower.includes('order') && lower.includes('created')) || eventName === 'sub-order:created') {
+          const now = Date.now()
+          if (now - lastOrderToast.current > 4000) {
+            lastOrderToast.current = now
+            toast.success('New order received')
           }
-        })
-      }
-
-      for (const genericEvent of ['realtime:update', 'seller:event']) {
-        socket.on(genericEvent, (payload) => {
-          const channel = payload?.channels || payload?.channel || payload?.topic || payload?.resource || '*'
-          emitRealtime(channel, payload)
-        })
-      }
+        }
+      })
     }
 
     connectSocket()
@@ -240,6 +264,7 @@ export function useRealtimeRefresh(channels, onRefresh, { intervalMs = 15000, en
       const now = Date.now()
       if (meta?.source !== 'realtime' && now - lastRunRef.current < 2000) return
       lastRunRef.current = now
+      touchSync(now)
       refreshRef.current(meta)
     }
 
@@ -331,7 +356,7 @@ export function RealtimeBadge({ className = '' }) {
       onClick={handleManualSync}
       aria-label="Sync live updates"
       title="Sync live updates"
-      className="inline-flex size-5 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+      className="btn-animated inline-flex size-5 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink hover:[&>svg:not(.animate-spin)]:rotate-45 focus-visible:outline-2 focus-visible:outline-accent">
       <RefreshCw size={12.5} className={spinning ? 'animate-spin' : ''} aria-hidden="true" />
     </button>
   </span>

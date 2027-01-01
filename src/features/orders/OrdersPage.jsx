@@ -67,8 +67,10 @@ function StoreOrders({ storeId, pickups }) {
         const effectiveStatus = row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status
         const cardAccent = effectiveStatus === 'DELIVERED' ? 'border-l-4 border-l-emerald-500 dark:border-l-emerald-400'
           : effectiveStatus === 'CANCELLED' ? 'border-l-4 border-l-rose-500 dark:border-l-rose-400'
-            : ['PACKED', 'PICKED_UP'].includes(effectiveStatus) ? 'border-l-4 border-l-sky-500 dark:border-l-sky-400'
-              : 'border-l-4 border-l-amber-500 dark:border-l-amber-400'
+            : ['PICKED_UP', 'OUT_FOR_DELIVERY'].includes(effectiveStatus) ? 'border-l-4 border-l-accent'
+              : effectiveStatus === 'PACKED' ? 'border-l-4 border-l-indigo-500 dark:border-l-indigo-400'
+                : effectiveStatus === 'PREPARING' ? 'border-l-4 border-l-amber-500 dark:border-l-amber-400'
+                  : 'border-l-4 border-l-sky-500 dark:border-l-sky-400'
         const onRefundHold = row.items.some((item) => item.earnings?.status === 'REFUND_HOLD')
         return <article key={row.id} className={`panel overflow-hidden ${cardAccent}`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-canvas/60 px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">

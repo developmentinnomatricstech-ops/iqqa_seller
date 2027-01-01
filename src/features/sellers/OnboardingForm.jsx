@@ -244,7 +244,7 @@ export default function OnboardingForm({ record, onDone }) {
           const clickable = visited && !current && !uploadBusy && !editingArea
           return <li key={heading} aria-current={current ? 'step' : undefined} className="shrink-0 snap-start lg:shrink">
             <button type="button" disabled={!clickable} onClick={() => clickable && setStep(index)}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-all disabled:cursor-default lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm ${current
+              className={`btn-animated flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs disabled:cursor-default disabled:transform-none lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm ${current
                 ? 'bg-ink font-semibold text-page shadow-xs'
                 : visited
                   ? 'font-medium text-ink hover:bg-canvas'

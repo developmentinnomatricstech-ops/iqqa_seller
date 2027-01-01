@@ -81,7 +81,7 @@ export function ThemeToggle({ className = '' }) {
   return <button type="button" onClick={toggleTheme}
     aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-    className={`inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-surface p-2 text-sm font-semibold text-muted transition-all hover:border-ink/30 hover:bg-canvas hover:text-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}>
+    className={`btn-animated inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-surface p-2 text-sm font-semibold text-muted hover:border-accent/40 hover:bg-canvas hover:text-ink hover:shadow-sm [&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:rotate-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}>
     {isDark ? <Sun size={16} className="text-accent" aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
   </button>
 }

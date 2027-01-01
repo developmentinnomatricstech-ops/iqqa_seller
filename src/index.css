@@ -69,7 +69,46 @@
   .field-label { @apply mb-1.5 block text-[12.5px] font-semibold tracking-[0.01em] text-ink/90; }
   .table-head { @apply border-b border-line bg-canvas text-left text-[11px] font-bold uppercase tracking-[0.08em] text-muted; }
   .table-cell { @apply px-5 py-3.5 align-middle text-[13.5px] font-medium text-ink; }
-  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold tracking-[-0.01em] text-ink transition-colors hover:text-accent; }
+  .subtle-link { @apply inline-flex items-center gap-1.5 text-[13.5px] font-semibold tracking-[-0.01em] text-ink transition-colors hover:text-accent [&>svg]:transition-transform [&>svg]:duration-200 hover:[&>svg]:translate-x-0.5; }
+  .btn-animated {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      opacity 160ms ease;
+  }
+  .btn-animated:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn-animated:active:not(:disabled) {
+    transform: translateY(0) scale(0.96);
+  }
+  .btn-animated > svg:not(.animate-spin) {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-animated:hover:not(:disabled) > svg:not(.animate-spin) {
+    transform: scale(1.12);
+  }
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.24) 50%, transparent 75%);
+    transform: translateX(-130%);
+    pointer-events: none;
+  }
+  .btn-shine-accent::after {
+    background: linear-gradient(110deg, transparent 25%, rgba(237, 113, 43, 0.24) 50%, transparent 75%);
+  }
+  .btn-shine:hover:not(:disabled)::after {
+    transform: translateX(130%);
+    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .alert-error { @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300; }
   .skeleton {
     background: linear-gradient(90deg, var(--shimmer-base) 25%, var(--shimmer-highlight) 50%, var(--shimmer-base) 75%);

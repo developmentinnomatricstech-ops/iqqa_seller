@@ -51,9 +51,9 @@ export default function FileList({ files, onPreview, onUpload, onDelete, require
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 [&>*]:flex-1 [&>*]:justify-center sm:[&>*]:flex-initial">
-          {onUpload && <label className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-all focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${file
-            ? 'border-line bg-surface text-ink hover:border-ink/30 hover:bg-canvas'
-            : 'border-ink/15 bg-surface text-ink hover:border-accent/50 hover:bg-accent-soft/40'} ${busy ? 'pointer-events-none opacity-45' : ''}`}>
+          {onUpload && <label className={`btn-animated inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold shadow-xs focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${file
+            ? 'border-line bg-surface text-ink hover:border-accent/40 hover:bg-canvas hover:shadow-sm'
+            : 'border-ink/15 bg-surface text-ink hover:border-accent/50 hover:bg-accent-soft/40 hover:shadow-sm'} ${busy ? 'pointer-events-none opacity-45' : ''}`}>
             {isUploading ? <Loader2 size={14} className="animate-spin text-accent" aria-hidden="true" /> : <Upload size={14} className="text-accent" aria-hidden="true" />}
             <span>{isUploading ? 'Uploading…' : file ? 'Replace' : 'Choose file'}</span>
             <input aria-label={'Upload ' + fileNames[purpose]} type="file" className="sr-only" disabled={!!busy}

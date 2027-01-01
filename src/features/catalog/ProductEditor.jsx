@@ -214,20 +214,20 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
           <span className="text-xs font-semibold text-muted">Food type <span className="font-normal">(optional)</span></span>
           <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-canvas/45 p-1">
             <button type="button" onClick={() => setDietaryType('')} aria-pressed={dietaryType === ''}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${dietaryType === ''
+              className={`btn-animated rounded-lg px-2.5 py-1.5 text-xs font-semibold ${dietaryType === ''
                 ? 'bg-ink text-page shadow-xs'
                 : 'text-muted hover:bg-surface hover:text-ink'}`}>
               None
             </button>
             <button type="button" onClick={() => setDietaryType((current) => current === 'VEG' ? '' : 'VEG')} aria-pressed={dietaryType === 'VEG'}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${dietaryType === 'VEG'
+              className={`btn-animated inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${dietaryType === 'VEG'
                 ? 'border-[#0f8a43] bg-[#eaf7ef] text-[#0b6b33] shadow-2xs dark:border-[#22c55e] dark:bg-[#102b1c] dark:text-[#4ade80]'
                 : 'border-transparent text-ink hover:bg-surface'}`}>
               <DietaryMark type="VEG" />
               <span>Veg</span>
             </button>
             <button type="button" onClick={() => setDietaryType((current) => current === 'NON_VEG' ? '' : 'NON_VEG')} aria-pressed={dietaryType === 'NON_VEG'}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${dietaryType === 'NON_VEG'
+              className={`btn-animated inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${dietaryType === 'NON_VEG'
                 ? 'border-[#d93025] bg-[#fdeceb] text-[#b32017] shadow-2xs dark:border-[#ef4444] dark:bg-[#2d1212] dark:text-[#f87171]'
                 : 'border-transparent text-ink hover:bg-surface'}`}>
               <DietaryMark type="NON_VEG" />

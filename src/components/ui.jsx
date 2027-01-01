@@ -3,16 +3,16 @@ import { ChevronLeft, ChevronRight, Eye, EyeOff, Image, Inbox, Loader2, Search, 
 import toast from 'react-hot-toast'
 
 const buttonStyles = {
-  primary: 'bg-ink text-page shadow-xs hover:opacity-90',
-  secondary: 'border border-line bg-surface text-ink shadow-xs hover:border-ink/30 hover:bg-canvas',
-  warning: 'border border-amber-300 bg-amber-50 text-amber-800 shadow-xs hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60',
-  danger: 'bg-red-700 text-white shadow-xs hover:bg-red-800',
-  success: 'bg-green-700 text-white shadow-xs hover:bg-green-800',
-  ghost: 'border border-line bg-surface text-muted hover:border-ink/30 hover:bg-canvas hover:text-ink',
+  primary: 'btn-shine btn-shine-accent bg-ink text-page shadow-xs hover:opacity-92 hover:shadow-md',
+  secondary: 'border border-line bg-surface text-ink shadow-xs hover:border-accent/40 hover:bg-canvas hover:shadow-sm',
+  warning: 'border border-amber-300 bg-amber-50 text-amber-800 shadow-xs hover:bg-amber-100 hover:shadow-sm dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60',
+  danger: 'btn-shine bg-red-700 text-white shadow-xs hover:bg-red-800 hover:shadow-md',
+  success: 'btn-shine bg-green-700 text-white shadow-xs hover:bg-green-800 hover:shadow-md',
+  ghost: 'border border-line bg-surface text-muted hover:border-accent/35 hover:bg-canvas hover:text-ink hover:shadow-2xs',
 }
 
 export function Button({ variant = 'secondary', className = '', type = 'button', children, ...props }) {
-  return <button type={type} className={`inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
+  return <button type={type} className={`btn-animated inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-45 ${buttonStyles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function PageHeader({ title, description, action }) {
@@ -35,21 +35,25 @@ export function PanelHeader({ title, subtitle, action }) {
   </div>
 }
 
-const success = ['Approved', 'Accepted', 'Open', 'Completed', 'Verified', 'Ready for pickup', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock', 'COD collected']
-const info = ['Packed', 'Prepaid online']
-const warning = ['New', 'Awaiting verification', 'Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'Confirmed', 'Assigned', 'COD pending']
+const success = ['Approved', 'Accepted', 'Open', 'Completed', 'Verified', 'Active', 'Available', 'Online', 'Delivered', 'Paid', 'In stock', 'COD collected', 'Saved']
+const info = ['New', 'Prepaid online', 'Primary', 'Recorded', 'Confirmed', 'Assigned']
+const packed = ['Packed', 'Ready for pickup']
+const warning = ['Awaiting verification', 'Low stock', 'Preparing', 'Pending', 'Pending submission', 'Pending review', 'COD pending']
 const attention = ['Out for delivery', 'Picked up', 'Refunded']
 const danger = ['Rejected', 'Out of stock', 'Failed', 'Cancelled', 'Suspended']
+const muted = ['Inactive', 'Closed', 'Unavailable', 'Inventory not set']
 
 export function Badge({ children, dot = true }) {
   const label = typeof children === 'string' ? children.trim().toLowerCase() : ''
   const matches = (statuses) => statuses.some((status) => status.toLowerCase() === label)
   const tone = matches(success) ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
     : matches(info) ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300'
-      : matches(warning) ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
-        : matches(attention) ? 'bg-accent-soft text-accent-text'
-          : matches(danger) ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-            : 'bg-canvas text-muted'
+      : matches(packed) ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
+        : matches(warning) ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+          : matches(attention) ? 'bg-accent-soft text-accent-text'
+            : matches(danger) ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+              : matches(muted) ? 'bg-slate-100 text-slate-600 dark:bg-slate-800/75 dark:text-slate-300'
+                : 'bg-canvas text-muted'
   return <span className={`inline-flex min-w-max items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ring-current/15 ${tone}`}>
     {dot && <span className="size-1.5 rounded-full bg-current" />}{children}
   </span>
@@ -232,7 +236,7 @@ export function PasswordField({ label, full, icon: Icon, type: _type, ...props }
         aria-pressed={visible}
         aria-label={visible ? `Hide ${fieldName}` : `Show ${fieldName}`}
         title={visible ? `Hide ${fieldName}` : `Show ${fieldName}`}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+        className="btn-animated absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
         {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
       </button>
     </div>

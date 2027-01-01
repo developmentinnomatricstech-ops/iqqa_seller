@@ -133,11 +133,11 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, 
 
     <div className="gmap-control-group absolute left-3 top-3 z-[900] flex overflow-hidden rounded-lg">
       <button type="button" onClick={() => setMapType('roadmap')}
-        className={`px-3 py-1.5 text-xs font-semibold transition-colors ${mapType === 'roadmap' ? 'gmap-tab-active' : 'gmap-tab'}`}>
+        className={`px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 ${mapType === 'roadmap' ? 'gmap-tab-active' : 'gmap-tab'}`}>
         Map
       </button>
       <button type="button" onClick={() => setMapType('satellite')}
-        className={`border-l border-black/10 px-3 py-1.5 text-xs font-semibold transition-colors dark:border-white/10 ${mapType === 'satellite' ? 'gmap-tab-active' : 'gmap-tab'}`}>
+        className={`border-l border-black/10 px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 dark:border-white/10 ${mapType === 'satellite' ? 'gmap-tab-active' : 'gmap-tab'}`}>
         Satellite
       </button>
     </div>
@@ -145,16 +145,16 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, 
     <div className="absolute bottom-7 right-3 z-[900] flex flex-col gap-2">
       <button type="button" title="Fit delivery radius" aria-label="Fit delivery radius"
         onClick={() => fitCoverage(map.current, center, radiusKm)}
-        className="gmap-control-group grid size-9 place-items-center rounded-lg transition-colors hover:bg-canvas">
+        className="gmap-control-group grid size-9 place-items-center rounded-lg transition-all duration-150 hover:bg-canvas active:scale-92">
         <LocateFixed size={17} />
       </button>
       <div className="gmap-control-group flex flex-col overflow-hidden rounded-lg">
         <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => map.current?.zoomIn()}
-          className="grid size-9 place-items-center transition-colors hover:bg-canvas">
+          className="grid size-9 place-items-center transition-all duration-150 hover:bg-canvas active:scale-92">
           <Plus size={16} />
         </button>
         <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => map.current?.zoomOut()}
-          className="grid size-9 place-items-center border-t border-black/10 transition-colors hover:bg-canvas dark:border-white/10">
+          className="grid size-9 place-items-center border-t border-black/10 transition-all duration-150 hover:bg-canvas active:scale-92 dark:border-white/10">
           <Minus size={16} />
         </button>
       </div>
