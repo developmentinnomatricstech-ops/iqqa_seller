@@ -19,13 +19,15 @@ import ProductsPage from './features/products/ProductsPage'
 import SettingsPage from './features/settings/SettingsPage'
 import SellerLayout from './layouts/SellerLayout'
 import OfflineNotice from './components/OfflineNotice'
+import { RealtimeProvider } from './services/realtime'
 import { ThemeProvider } from './services/ThemeContext'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <ThemeProvider>
-      <AuthProvider>
+      <RealtimeProvider>
+        <AuthProvider>
         <OfflineNotice />
         <Toaster position="top-right" toastOptions={{
           duration: 2800,
@@ -58,7 +60,8 @@ createRoot(document.getElementById('root')).render(
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </AuthProvider>
+        </AuthProvider>
+      </RealtimeProvider>
     </ThemeProvider>
   </BrowserRouter>,
 )

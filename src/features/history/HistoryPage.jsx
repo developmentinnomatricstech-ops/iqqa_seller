@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Activity, Clock, Eye, History, Package, RefreshCw, ShoppingBag } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { KpiSkeleton, TableSkeleton } from '../../components/Skeletons'
 import { Badge, Button, Details, Dialog, Filter, ImageThumb, PageHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/realtime'
 import Tabs from '../../components/Tabs'
 import { inr, ist, list, read } from '../catalog/api'
 import { listOrders } from '../orders/orders.service'
@@ -60,10 +61,10 @@ function StoreHistory({ store }) {
   const [revision, refresh] = useState(0)
   const [state, setState] = useState({ loading: true, orders: [], activity: [], products: [], errors: [] })
 
-  useEffect(() => {
+  const syncHistory = useCallback((silent = false) => {
     const controller = new AbortController()
     let active = true
-    setState((current) => ({ ...current, loading: true, errors: [] }))
+    if (!silent) setState((current) => ({ ...current, loading: true, errors: [] }))
 
     Promise.allSettled([
       listOrders(store?.id),
@@ -72,17 +73,26 @@ function StoreHistory({ store }) {
     ]).then(([ordersRes, activityRes, productsRes]) => {
       if (!active || controller.signal.aborted) return
       const errors = []
-      const orders = ordersRes.status === 'fulfilled' ? (ordersRes.value ?? []) : (errors.push(ordersRes.reason?.message || 'Could not load order history.'), [])
-      const activity = activityRes.status === 'fulfilled' ? (activityRes.value ?? []) : (errors.push(activityRes.reason?.message || 'Could not load activity history.'), [])
-      const products = productsRes.status === 'fulfilled' ? (productsRes.value ?? []) : (errors.push(productsRes.reason?.message || 'Could not load product history.'), [])
-      setState({ loading: false, orders, activity, products, errors })
+      const orders = ordersRes.status === 'fulfilled' ? (ordersRes.value ?? []) : (errors.push(ordersRes.reason?.message || 'Could not load order history.'), null)
+      const activity = activityRes.status === 'fulfilled' ? (activityRes.value ?? []) : (errors.push(activityRes.reason?.message || 'Could not load activity history.'), null)
+      const products = productsRes.status === 'fulfilled' ? (productsRes.value ?? []) : (errors.push(productsRes.reason?.message || 'Could not load product history.'), null)
+      setState((prev) => ({
+        loading: false,
+        orders: orders ?? (silent ? prev.orders : []),
+        activity: activity ?? (silent ? prev.activity : []),
+        products: products ?? (silent ? prev.products : []),
+        errors: silent ? prev.errors : errors,
+      }))
     })
 
     return () => {
       active = false
       controller.abort()
     }
-  }, [store?.id, revision])
+  }, [store?.id])
+
+  useEffect(() => syncHistory(false), [syncHistory, revision])
+  useRealtimeRefresh(['orders', 'products', 'activity', 'bank'], () => syncHistory(true), { intervalMs: 18000 })
 
   const allEntries = useMemo(() => {
     const orderEntries = state.orders.map((row) => {

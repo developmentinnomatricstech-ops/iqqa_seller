@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ClipboardCheck, KeyRound, Loader2, RefreshCw, ShoppingBag } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { LoadingProgressBar, OrderListSkeleton } from '../../components/Skeletons'
 import { Badge, Button, ImageThumb, PageHeader } from '../../components/ui'
+import { emitRealtime, useRealtimeRefresh } from '../../services/realtime'
 import { listOrders, pickupCode, prepareOrder } from './orders.service'
 import { inr } from '../catalog/api'
 
@@ -18,14 +19,18 @@ function StoreOrders({ storeId, pickups }) {
   const [busy, setBusy] = useState(null)
   const [revision, refresh] = useState(0)
   const [code, setCode] = useState(null)
-  useEffect(() => {
+
+  const syncOrders = useCallback((silent = false) => {
     let active = true
-    setLoading(true)
-    listOrders(storeId).then((rows) => { if (active) setOrders(rows) })
-      .catch((failure) => { if (active) setError(failure.message) })
-      .finally(() => { if (active) setLoading(false) })
+    if (!silent) setLoading(true)
+    listOrders(storeId).then((rows) => { if (active) { setOrders(rows); setError('') } })
+      .catch((failure) => { if (active && !silent) setError(failure.message) })
+      .finally(() => { if (active && !silent) setLoading(false) })
     return () => { active = false }
-  }, [storeId, revision])
+  }, [storeId])
+
+  useEffect(() => syncOrders(false), [syncOrders, revision])
+  useRealtimeRefresh(['orders'], () => syncOrders(true), { intervalMs: 12000 })
 
   async function act(row) {
     setBusy(row.id)
@@ -35,6 +40,7 @@ function StoreOrders({ storeId, pickups }) {
       else {
         const updated = await prepareOrder(row.id, row.status === 'NEW' ? 'PREPARING' : 'PACKED')
         setOrders((rows) => rows.map((entry) => entry.id === updated.id ? updated : entry))
+        emitRealtime(['orders', 'activity'])
       }
     } catch (failure) { setError(failure.message) }
     finally { setBusy(null) }

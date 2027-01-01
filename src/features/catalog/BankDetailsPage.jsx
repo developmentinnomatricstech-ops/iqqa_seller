@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { TableSkeleton } from '../../components/Skeletons'
 import { Button, PageHeader, PanelHeader, SearchBox, Table, Toolbar } from '../../components/ui'
 import { matches } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/realtime'
 import BankProfile from './BankProfile'
 import { ist, read } from './api'
 
@@ -12,15 +13,20 @@ export default function BankDetailsPage() {
   const [query, setQuery] = useState('')
   const [version, setVersion] = useState(0)
 
-  useEffect(() => {
+  const loadActivity = useCallback((silent = false) => {
     let active = true
-    setActivity(null)
-    setError('')
+    if (!silent) {
+      setActivity(null)
+      setError('')
+    }
     read('activity')
-      .then((rows) => { if (active) setActivity(rows ?? []) })
-      .catch((failure) => { if (active) setError(failure.message) })
+      .then((rows) => { if (active) { setActivity(rows ?? []); setError('') } })
+      .catch((failure) => { if (active && !silent) setError(failure.message) })
     return () => { active = false }
-  }, [version])
+  }, [])
+
+  useEffect(() => loadActivity(false), [loadActivity, version])
+  useRealtimeRefresh(['bank', 'activity'], () => loadActivity(true), { intervalMs: 20000 })
 
   const filtered = useMemo(() => (activity ?? []).filter((event) =>
     matches(query, event.event, String(event.event || '').replaceAll('_', ' '), event.createdAt ? ist(event.createdAt) : ''),

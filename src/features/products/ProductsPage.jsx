@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Ban, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { Badge, Button, Dialog, Form, PageHeader } from '../../components/ui'
+import { emitRealtime } from '../../services/realtime'
 import RemoteTable from '../catalog/RemoteTable'
 import ProductEditor from '../catalog/ProductEditor'
 import { change, remove } from '../catalog/api'
@@ -31,14 +32,14 @@ export default function ProductsPage() {
     ]} />
     {editor && <Dialog title={editor.id ? 'Edit product' : 'Add product'} onClose={close} wide>
       <ProductEditor record={editor.id ? editor : null} stores={stores} selectedStore={selectedStore}
-        onClose={close} onSaving={setSaving} onSave={() => { setEditor(null); reload() }} />
+        onClose={close} onSaving={setSaving} onSave={() => { setEditor(null); reload(); emitRealtime(['products', 'activity']) }} />
     </Dialog>}
     {confirmation && <Dialog title={confirmation.deleting ? 'Delete product' : 'Deactivate product'} onClose={() => setConfirmation(null)}>
       <Form submitVariant="danger" label={confirmation.deleting ? 'Delete product' : 'Deactivate'} success={confirmation.deleting ? 'Product deleted' : 'Product deactivated'}
         onClose={() => setConfirmation(null)} onSave={async () => {
         const path = 'products/' + confirmation.row.id
         await (confirmation.deleting ? remove(path) : change(path + '/deactivate', {}))
-        setConfirmation(null); reload()
+        setConfirmation(null); reload(); emitRealtime(['products', 'activity'])
       }}><p className="text-sm sm:col-span-2">{confirmation.deleting
         ? `Delete ${confirmation.row.name} from both panels and the customer catalog? Historical records are retained.`
         : `${confirmation.row.name} will be removed from the customer catalog.`}</p></Form>

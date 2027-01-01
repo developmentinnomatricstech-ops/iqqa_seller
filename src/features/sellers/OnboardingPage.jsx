@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowRight, Ban, Check, CheckCircle2, Clock, FileCheck2,
 import { Link } from 'react-router-dom'
 import { BrandedLoader, LoadingProgressBar } from '../../components/Skeletons'
 import { Badge, Button, Details, PageHeader, PanelHeader } from '../../components/ui'
+import { RealtimeBadge, useRealtimeRefresh } from '../../services/realtime'
 import { ThemeToggle } from '../../services/ThemeContext'
 import { useAuth } from '../auth/AuthContext'
 import { ist, read } from '../catalog/api'
@@ -16,9 +17,11 @@ export default function OnboardingPage() {
   const [bank, setBank] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const load = useCallback(async (signal) => {
-    setLoading(true)
-    setError('')
+  const load = useCallback(async (signal, silent = false) => {
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
     try {
       const [seller, bankData] = await Promise.all([
         getSeller(),
@@ -27,22 +30,27 @@ export default function OnboardingPage() {
       if (!signal?.aborted) {
         setRecord(seller)
         setBank(bankData)
+        setError('')
       }
     } catch (failure) {
-      if (!signal?.aborted) setError(failure.message)
+      if (!signal?.aborted && !silent) setError(failure.message)
     } finally {
-      if (!signal?.aborted) setLoading(false)
+      if (!signal?.aborted && !silent) setLoading(false)
     }
   }, [])
   useEffect(() => {
     const controller = new AbortController()
-    load(controller.signal)
+    load(controller.signal, false)
     return () => controller.abort()
   }, [load])
 
   const inactive = record?.approvalStatus === 'APPROVED' && record.operationalStatus === 'INACTIVE'
   const locked = record && (record.status === 'SUSPENDED' || record.status === 'APPROVED' ||
     (record.status === 'PENDING' && record.submittedAt))
+
+  useRealtimeRefresh(['seller', 'bank'], () => {
+    load(undefined, true)
+  }, { intervalMs: 15000, enabled: Boolean(locked) })
   const statusLabel = record && (inactive ? 'Inactive' : record.status[0] + record.status.slice(1).toLowerCase())
   const statusMessage = record && (inactive
     ? 'Your application is approved. Admin must enable operations.'
@@ -60,7 +68,7 @@ export default function OnboardingPage() {
 
   return <main className="mx-auto max-w-6xl px-4 py-7 sm:px-7">
     <PageHeader title="Seller onboarding" description="Set up your shop and submit it for manual review."
-      action={<><ThemeToggle /><Button onClick={requestSignOut}><LogOut size={15} aria-hidden="true" /> Log out</Button></>} />
+      action={<><RealtimeBadge className="hidden sm:inline-flex" /><ThemeToggle /><Button onClick={requestSignOut}><LogOut size={15} aria-hidden="true" /> Log out</Button></>} />
     {loading ? <div className="panel p-8">
       <BrandedLoader label="Loading your application..." />
     </div> :

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CreditCard, Hash, Landmark, Pencil, Plus, User } from 'lucide-react'
 import { BankSkeleton } from '../../components/Skeletons'
 import { Badge, Button, Details, Field, Form } from '../../components/ui'
+import { emitRealtime, useRealtimeRefresh } from '../../services/realtime'
 import { ist, read, update } from './api'
 
 export default function BankProfile({ showActivity = true }) {
@@ -12,13 +13,16 @@ export default function BankProfile({ showActivity = true }) {
   const [version, setVersion] = useState(0)
   const [editing, setEditing] = useState(false)
 
-  useEffect(() => {
+  const loadBank = useCallback((silent = false) => {
     let active = true
     Promise.all([read('bank'), showActivity ? read('activity') : Promise.resolve([])]).then(([bank, events]) => {
-      if (active) { setRecord(bank); setHistory(events ?? []); setReady(true) }
-    }).catch((error) => { if (active) setFailure(error.message) })
+      if (active) { setRecord(bank); setHistory(events ?? []); setReady(true); setFailure('') }
+    }).catch((error) => { if (active && !silent) setFailure(error.message) })
     return () => { active = false }
-  }, [version, showActivity])
+  }, [showActivity])
+
+  useEffect(() => loadBank(false), [loadBank, version])
+  useRealtimeRefresh(['bank', 'activity'], () => loadBank(true), { intervalMs: 25000, enabled: !editing })
 
   const holder = record?.holder || record?.accountHolder || ''
   const bankName = record?.bank || record?.bankName || ''
@@ -66,6 +70,7 @@ export default function BankProfile({ showActivity = true }) {
           }
           setRecord(await update('bank', payload))
           setEditing(false); setVersion(version + 1)
+          emitRealtime(['bank', 'activity'])
         }}>
           <Field icon={User} label="Account holder" name="holder" required maxLength={140} defaultValue={holder} />
           <Field icon={Landmark} label="Bank name" name="bank" required maxLength={120} defaultValue={bankName} />

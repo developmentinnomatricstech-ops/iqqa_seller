@@ -3,6 +3,7 @@ import { ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Store, X } f
 import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
+import { RealtimeBadge } from '../services/realtime'
 import { ThemeToggle } from '../services/ThemeContext'
 import { navigation } from './navigation'
 
@@ -71,6 +72,7 @@ export default function SellerLayout() {
               {sellerAccess.stores.map((store) => <option key={store.id} value={store.id}>{store.store.name}</option>)}
             </select>
           </div>
+          <RealtimeBadge className="hidden md:inline-flex" />
           <ThemeToggle />
           <div className="hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
           <div className="flex items-center gap-2.5">

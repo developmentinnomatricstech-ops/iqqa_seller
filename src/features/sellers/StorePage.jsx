@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { Button, Dialog, PageHeader } from '../../components/ui'
+import { emitRealtime } from '../../services/realtime'
 import { create, update } from '../catalog/api'
 import StoreEditor from '../catalog/StoreEditor'
 
@@ -17,6 +18,7 @@ export default function StorePage({ tab }) {
         onSave={async (data) => {
           const saved = await update('stores/' + selectedStore.id, data)
           await refreshStores()
+          emitRealtime(['stores', 'activity'])
           return saved
         }} />
     </section>}
@@ -25,6 +27,7 @@ export default function StorePage({ tab }) {
         const added = await create('stores', data)
         await refreshStores()
         selectStore(added.id)
+        emitRealtime(['stores', 'activity'])
         setAdding(false)
       }} />
     </Dialog>}

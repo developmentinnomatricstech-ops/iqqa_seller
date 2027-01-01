@@ -15,9 +15,16 @@ let accessToken
 let pendingRefresh
 let sessionVersion = 0
 
+export function getAccessToken() {
+  return accessToken
+}
+
 export function setAccessToken(token) {
   accessToken = token
   sessionVersion += 1
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('iqqa-auth-changed', { detail: { hasToken: Boolean(token) } }))
+  }
 }
 
 export function apiMessage(error) {

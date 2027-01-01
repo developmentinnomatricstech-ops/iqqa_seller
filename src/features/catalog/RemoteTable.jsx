@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { TableSkeleton } from '../../components/Skeletons'
 import { Button, Filter, SearchBox, Table, Toolbar } from '../../components/ui'
+import { useRealtimeRefresh } from '../../services/realtime'
 import { list } from './api'
 
 export default function RemoteTable({ path, scope, columns, version = 0, filters = [], extra }) {
@@ -13,16 +14,24 @@ export default function RemoteTable({ path, scope, columns, version = 0, filters
   const [failure, setFailure] = useState('')
   const [attempt, retry] = useState(0)
   const scopeKey = JSON.stringify(scope ?? {})
-  useEffect(() => {
+  const loadRecords = useCallback((silent = false) => {
     const ctrl = new AbortController()
-    setResult(null)
-    setFailure('')
+    if (!silent) {
+      setResult(null)
+      setFailure('')
+    }
     const params = { ...JSON.parse(scopeKey), page, query, status: status || undefined }
     list(path, params, ctrl.signal).then((value) => {
-      if (!ctrl.signal.aborted) setResult(value)
-    }).catch((error) => { if (!ctrl.signal.aborted) setFailure(error.message) })
+      if (!ctrl.signal.aborted) {
+        setResult(value)
+        setFailure('')
+      }
+    }).catch((error) => { if (!ctrl.signal.aborted && !silent) setFailure(error.message) })
     return () => ctrl.abort()
-  }, [attempt, page, path, query, scopeKey, status, version])
+  }, [page, path, query, scopeKey, status])
+
+  useEffect(() => loadRecords(false), [loadRecords, attempt, version])
+  useRealtimeRefresh([path === 'products' ? 'products' : '*'], () => loadRecords(true), { intervalMs: 20000 })
 
   return <section className="panel overflow-hidden">
     <Toolbar>

@@ -1,0 +1,256 @@
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { io } from 'socket.io-client'
+import toast from 'react-hot-toast'
+import { getAccessToken, role } from './apiClient'
+
+const EVENT_CHANNEL_MAP = {
+  'order:created': ['orders'],
+  'order:updated': ['orders'],
+  'order:status': ['orders'],
+  'orders:updated': ['orders'],
+  'sub-order:created': ['orders'],
+  'sub-order:updated': ['orders'],
+  'pickup:updated': ['orders'],
+  'product:created': ['products'],
+  'product:updated': ['products'],
+  'product:deleted': ['products'],
+  'products:updated': ['products'],
+  'inventory:updated': ['products'],
+  'seller:updated': ['seller'],
+  'seller:status': ['seller'],
+  'onboarding:updated': ['seller'],
+  'store:updated': ['stores'],
+  'stores:updated': ['stores'],
+  'bank:updated': ['bank', 'activity'],
+  'activity:created': ['activity'],
+  'activity:updated': ['activity'],
+}
+
+const listeners = new Map()
+let currentStatus = 'polling'
+const statusListeners = new Set()
+
+function notifyStatus(next) {
+  if (currentStatus === next) return
+  currentStatus = next
+  for (const listener of statusListeners) listener(next)
+}
+
+export function emitRealtime(channels, payload = null) {
+  const list = Array.isArray(channels) ? channels : [channels]
+  const called = new Set()
+  for (const channel of list) {
+    for (const callback of listeners.get(channel) ?? []) {
+      if (!called.has(callback)) {
+        called.add(callback)
+        callback({ channel, payload, source: 'realtime' })
+      }
+    }
+  }
+  for (const callback of listeners.get('*') ?? []) {
+    if (!called.has(callback)) {
+      called.add(callback)
+      callback({ channel: list[0], payload, source: 'realtime' })
+    }
+  }
+}
+
+export function RealtimeProvider({ children }) {
+  const [status, setStatus] = useState(() => (typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : currentStatus))
+  const socketRef = useRef(null)
+  const lastOrderToast = useRef(0)
+
+  useEffect(() => {
+    statusListeners.add(setStatus)
+    return () => statusListeners.delete(setStatus)
+  }, [])
+
+  useEffect(() => {
+    let disposed = false
+    let failCount = 0
+
+    function disconnectSocket() {
+      if (socketRef.current) {
+        socketRef.current.removeAllListeners()
+        socketRef.current.disconnect()
+        socketRef.current = null
+      }
+    }
+
+    function connectSocket() {
+      if (disposed) return
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        disconnectSocket()
+        notifyStatus('offline')
+        return
+      }
+      const token = getAccessToken()
+      if (!token || import.meta.env.VITE_SOCKET_ENABLED === 'false') {
+        disconnectSocket()
+        notifyStatus('polling')
+        return
+      }
+      if (socketRef.current?.connected) return
+
+      disconnectSocket()
+      failCount = 0
+      const url = import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? window.location.origin : 'https://iqqabackend-production.up.railway.app')
+      const path = import.meta.env.VITE_SOCKET_PATH || '/socket.io'
+
+      const socket = io(url, {
+        path,
+        auth: { token, role },
+        withCredentials: true,
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: 2,
+        reconnectionDelay: 2000,
+        timeout: 8000,
+      })
+      socketRef.current = socket
+
+      socket.on('connect', () => {
+        if (disposed) return
+        failCount = 0
+        notifyStatus('connected')
+      })
+
+      socket.on('disconnect', () => {
+        if (disposed) return
+        notifyStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'polling')
+      })
+
+      socket.on('connect_error', () => {
+        if (disposed) return
+        failCount += 1
+        if (failCount >= 2) {
+          disconnectSocket()
+          notifyStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'polling')
+        }
+      })
+
+      for (const [eventName, channels] of Object.entries(EVENT_CHANNEL_MAP)) {
+        socket.on(eventName, (payload) => {
+          emitRealtime(channels, payload)
+          if (eventName === 'order:created' || eventName === 'sub-order:created') {
+            const now = Date.now()
+            if (now - lastOrderToast.current > 4000) {
+              lastOrderToast.current = now
+              toast.success('New order received')
+            }
+          }
+        })
+      }
+
+      for (const genericEvent of ['realtime:update', 'seller:event']) {
+        socket.on(genericEvent, (payload) => {
+          const channel = payload?.channel || payload?.topic || payload?.resource || '*'
+          emitRealtime(channel, payload)
+        })
+      }
+    }
+
+    connectSocket()
+
+    const onAuthChanged = () => connectSocket()
+    const onOnline = () => {
+      notifyStatus('polling')
+      connectSocket()
+    }
+    const onOffline = () => {
+      disconnectSocket()
+      notifyStatus('offline')
+    }
+
+    window.addEventListener('iqqa-auth-changed', onAuthChanged)
+    window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+
+    return () => {
+      disposed = true
+      window.removeEventListener('iqqa-auth-changed', onAuthChanged)
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+      disconnectSocket()
+    }
+  }, [])
+
+  return <RealtimeContext.Provider value={{ status }}>{children}</RealtimeContext.Provider>
+}
+
+const RealtimeContext = createContext({ status: 'polling' })
+export const useRealtimeStatus = () => useContext(RealtimeContext).status
+
+export function useRealtimeRefresh(channels, onRefresh, { intervalMs = 15000, enabled = true } = {}) {
+  const refreshRef = useRef(onRefresh)
+  const lastRunRef = useRef(0)
+  refreshRef.current = onRefresh
+  const channelKey = Array.isArray(channels) ? channels.join('|') : String(channels)
+
+  useEffect(() => {
+    if (!enabled) return
+    const list = channelKey ? channelKey.split('|') : []
+    const trigger = (meta) => {
+      const now = Date.now()
+      if (meta?.source !== 'realtime' && now - lastRunRef.current < 2000) return
+      lastRunRef.current = now
+      refreshRef.current(meta)
+    }
+
+    for (const channel of list) {
+      if (!listeners.has(channel)) listeners.set(channel, new Set())
+      listeners.get(channel).add(trigger)
+    }
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        trigger({ source: 'visibility' })
+      }
+    }
+    const onOnline = () => trigger({ source: 'online' })
+
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', onOnline)
+
+    const timer = intervalMs > 0 ? setInterval(() => {
+      if (currentStatus !== 'connected' && document.visibilityState === 'visible' && navigator.onLine) {
+        trigger({ source: 'interval' })
+      }
+    }, intervalMs) : null
+
+    return () => {
+      for (const channel of list) {
+        const set = listeners.get(channel)
+        if (set) {
+          set.delete(trigger)
+          if (!set.size) listeners.delete(channel)
+        }
+      }
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', onOnline)
+      if (timer) clearInterval(timer)
+    }
+  }, [channelKey, intervalMs, enabled])
+}
+
+export function RealtimeBadge({ className = '' }) {
+  const status = useRealtimeStatus()
+  const isSocket = status === 'connected'
+  const isOffline = status === 'offline'
+  const dotClass = isOffline
+    ? 'bg-red-600'
+    : isSocket
+      ? 'bg-green-600'
+      : 'bg-accent'
+  const label = isOffline ? 'Offline' : isSocket ? 'Live' : 'Live sync'
+
+  return <span
+    title={isSocket ? 'Connected to real-time WebSocket updates' : isOffline ? 'No internet connection' : 'Auto-syncing live updates'}
+    className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink ${className}`}>
+    <span className="relative flex size-2" aria-hidden="true">
+      {!isOffline && <span className={`absolute inline-flex size-full animate-ping rounded-full opacity-70 ${dotClass} [animation-duration:2s]`} />}
+      <span className={`relative inline-flex size-2 rounded-full ${dotClass}`} />
+    </span>
+    <span>{label}</span>
+  </span>
+}

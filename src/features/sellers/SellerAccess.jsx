@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { SessionStatus } from '../auth/AuthContext'
+import { useRealtimeRefresh } from '../../services/realtime'
 import { list } from '../catalog/api'
 import { getSeller } from './sellers.service'
 
@@ -51,6 +52,14 @@ export default function SellerAccess() {
     })
     return () => controller.abort()
   }, [active, attempt, refreshStores])
+
+  useRealtimeRefresh(['seller'], () => {
+    getSeller().then((record) => setSeller(record)).catch(() => {})
+  }, { intervalMs: 0 })
+
+  useRealtimeRefresh(['stores'], () => {
+    if (active) refreshStores().catch(() => {})
+  }, { intervalMs: 0, enabled: active })
 
   if (error || !seller || (active && !stores)) return <SessionStatus loading={!error} error={error} retry={() => {
     setError(''); setSeller(null); setStores(null); retry((value) => value + 1)

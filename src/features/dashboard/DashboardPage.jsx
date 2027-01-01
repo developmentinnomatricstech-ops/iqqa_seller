@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { ArrowRight, CheckCircle2, ClipboardCheck, IndianRupee, Inbox, ShoppingBag } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { KpiSkeleton, ListSkeleton, LoadingProgressBar } from '../../components/Skeletons'
 import { Badge, PageHeader, PanelHeader } from '../../components/ui'
 import { money } from '../../services/format'
+import { useRealtimeRefresh } from '../../services/realtime'
 import { listOrders } from '../orders/orders.service'
 
 export default function DashboardPage() {
@@ -14,12 +15,15 @@ export default function DashboardPage() {
 function StoreDashboard({ store }) {
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
-  useEffect(() => {
+  const fetchOrders = useCallback(() => {
     let active = true
-    listOrders(store?.id).then((rows) => { if (active) setOrders(rows) })
+    listOrders(store?.id).then((rows) => { if (active) { setOrders(rows); setError('') } })
       .catch((failure) => { if (active) setError(failure.message) })
     return () => { active = false }
   }, [store?.id])
+
+  useEffect(() => fetchOrders(), [fetchOrders])
+  useRealtimeRefresh(['orders', 'stores'], fetchOrders, { intervalMs: 15000 })
 
   const completed = orders?.filter((row) => row.orderStatus === 'DELIVERED') ?? []
   const pickups = orders?.filter((row) => row.status === 'PACKED') ?? []
