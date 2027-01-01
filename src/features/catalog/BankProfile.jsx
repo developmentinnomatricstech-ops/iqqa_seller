@@ -29,7 +29,7 @@ export default function BankProfile({ showActivity = true }) {
   const ifsc = record?.ifsc || ''
   const accountMask = record?.lastFour ? '•••• •••• ' + record.lastFour : '—'
 
-  return <section className="panel space-y-5 border-t-4 border-t-accent p-6">
+  return <section className="panel space-y-5 border-t-4 border-t-accent p-4 sm:p-6">
     <h2 className="flex items-center gap-2.5 border-b border-line pb-3 text-base font-bold tracking-tight text-ink">
       <span className="grid size-8 place-items-center rounded-lg bg-accent-soft text-accent"><Landmark size={16} aria-hidden="true" /></span>
       {showActivity ? 'Bank account and activity' : 'Seller bank details'}
@@ -39,7 +39,7 @@ export default function BankProfile({ showActivity = true }) {
     {ready && <>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-canvas/60 px-4 py-3.5">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-accent/25 bg-accent-soft text-accent">
             <Landmark size={17} aria-hidden="true" />
           </span>
           <div className="flex flex-wrap items-center gap-2">

@@ -44,7 +44,7 @@ export default function BankDetailsPage() {
     <div className="max-w-5xl space-y-6">
       <BankProfile key={version} showActivity={false} />
 
-      <section className="panel overflow-hidden">
+      <section className="panel overflow-hidden border-t-4 border-t-sky-500 dark:border-t-sky-400">
         <PanelHeader title="Bank & activity history" subtitle="Recorded banking and account updates." />
         <Toolbar>
           <SearchBox value={query} onChange={setQuery} placeholder="Search activity…" />

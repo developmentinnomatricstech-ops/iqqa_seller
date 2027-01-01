@@ -3,32 +3,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-page: #ffffff;
+  --bg-page: #f8f9fb;
   --bg-surface: #ffffff;
-  --bg-subtle: #f7f7f7;
-  --text-ink: #0f0f0f;
-  --text-muted: #5c5c5c;
-  --border-line: #e5e5e5;
+  --bg-subtle: #f1f4f8;
+  --text-ink: #0f172a;
+  --text-muted: #5b6475;
+  --border-line: #e4e7ec;
   --bg-accent-soft: #fff2ea;
-  --text-accent-strong: #b8460b;
-  --shimmer-base: #f0f0f0;
-  --shimmer-highlight: #fafafa;
-  --panel-shadow: 0 1px 2px #0000000a, 0 8px 24px -12px #00000012;
+  --text-accent-strong: #c2490c;
+  --shimmer-base: #eef1f5;
+  --shimmer-highlight: #f9fafb;
+  --panel-shadow: 0 1px 2px #0f172a08, 0 8px 24px -12px #0f172a14;
 }
 
 .dark {
   color-scheme: dark;
-  --bg-page: #0a0a0a;
-  --bg-surface: #141414;
-  --bg-subtle: #1d1d1d;
-  --text-ink: #f5f5f5;
-  --text-muted: #a3a3a3;
-  --border-line: #262626;
+  --bg-page: #09090b;
+  --bg-surface: #121215;
+  --bg-subtle: #1b1b20;
+  --text-ink: #f4f4f6;
+  --text-muted: #a1a1aa;
+  --border-line: #27272e;
   --bg-accent-soft: #2e180b;
   --text-accent-strong: #ff9d66;
-  --shimmer-base: #1c1c1c;
-  --shimmer-highlight: #2a2a2a;
-  --panel-shadow: 0 1px 2px #00000066, 0 10px 28px -12px #00000099;
+  --shimmer-base: #1b1b20;
+  --shimmer-highlight: #27272f;
+  --panel-shadow: 0 1px 2px #00000070, 0 10px 28px -12px #000000a6;
 }
 
 @theme {
@@ -46,6 +46,9 @@
 }
 
 @layer base {
+  html, body {
+    @apply overflow-x-clip;
+  }
   body {
     @apply m-0 min-w-72 bg-page font-sans text-ink antialiased transition-colors duration-150 selection:bg-accent-soft selection:text-accent-text;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -60,7 +63,7 @@
 @layer components {
   .panel { @apply rounded-2xl border border-line bg-surface shadow-[var(--panel-shadow)]; }
   .control {
-    @apply w-full min-h-[38px] rounded-lg border border-line bg-surface px-3 py-2 text-[14px] font-medium tracking-[-0.006em] text-ink placeholder:font-normal placeholder:text-muted/75 transition-[border-color,box-shadow,background-color] hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted;
+    @apply w-full min-h-[40px] rounded-lg border border-line bg-surface px-3 py-2 text-[14px] font-medium tracking-[-0.006em] text-ink placeholder:font-normal placeholder:text-muted/75 transition-[border-color,box-shadow,background-color] hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted sm:min-h-[38px];
     font-variant-numeric: tabular-nums;
   }
   .field-label { @apply mb-1.5 block text-[12.5px] font-semibold tracking-[0.01em] text-ink/90; }
@@ -85,6 +88,13 @@
     width: 42%;
     background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
     animation: indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

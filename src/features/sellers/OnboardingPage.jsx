@@ -66,17 +66,17 @@ export default function OnboardingPage() {
       ? 'bg-[#fceceb] text-[#9d3029] dark:bg-[#2e1211] dark:text-[#fca5a5]'
       : 'bg-accent-soft text-accent'
 
-  return <main className="mx-auto max-w-6xl px-4 py-7 sm:px-7">
+  return <main className="mx-auto max-w-6xl px-3.5 py-5 pb-10 sm:px-7 sm:py-7">
     <PageHeader title="Seller onboarding" description="Set up your shop and submit it for manual review."
       action={<><RealtimeBadge className="hidden sm:inline-flex" /><ThemeToggle /><Button onClick={requestSignOut}><LogOut size={15} aria-hidden="true" /> Log out</Button></>} />
-    {loading ? <div className="panel p-8">
+    {loading ? <div className="panel p-6 sm:p-8">
       <BrandedLoader label="Loading your application..." />
     </div> :
-      error ? <div className="panel p-6"><p role="alert" className="alert-error mb-3">{error}</p>
+      error ? <div className="panel p-4 sm:p-6"><p role="alert" className="alert-error mb-3">{error}</p>
         <Button onClick={() => load()}><RefreshCw size={15} aria-hidden="true" /> Try again</Button></div> :
       <>
         {(locked || record.status === 'REJECTED') && <section className="panel mb-6 overflow-hidden border-t-4 border-t-accent">
-          <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-line bg-canvas/50 px-6 py-5">
+          <div className="relative flex flex-wrap items-center justify-between gap-4 border-b border-line bg-canvas/50 px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start gap-4">
               <span className={`relative grid size-12 shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-current/15 ${statusTone}`}>
                 {record.status === 'PENDING' && locked && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-2xl bg-accent/20 [animation-duration:2.2s]" />}
@@ -105,7 +105,7 @@ export default function OnboardingPage() {
             {record.status === 'PENDING' && locked && <LoadingProgressBar className="absolute inset-x-0 bottom-0" />}
           </div>
 
-          {(locked || record.reason) && <div className="space-y-4 p-6">
+          {(locked || record.reason) && <div className="space-y-4 p-4 sm:p-6">
             {locked && <ol aria-label="Verification status" className="grid gap-3 sm:grid-cols-3">
               {[
                 { label: 'Submitted', done: true, active: false, icon: Check },
@@ -144,10 +144,10 @@ export default function OnboardingPage() {
           </div>}
         </section>}
 
-        {locked && record.store && <div className="grid gap-6 lg:grid-cols-2">
+        {locked && record.store && <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
           <section className="panel overflow-hidden">
             <PanelHeader title="Store details" action={<Store size={16} className="text-accent" aria-hidden="true" />} />
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-4 sm:p-5">
               <Details entries={[
                 ['Store', record.store.name],
                 ['Business type', record.store.businessType],

@@ -244,9 +244,11 @@ export function RealtimeBadge({ className = '' }) {
       : 'bg-accent'
   const label = isOffline ? 'Offline' : isSocket ? 'Live' : 'Live sync'
 
+  const displayClass = /\bhidden\b/.test(className) ? '' : 'inline-flex'
+
   return <span
     title={isSocket ? 'Connected to real-time WebSocket updates' : isOffline ? 'No internet connection' : 'Auto-syncing live updates'}
-    className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink ${className}`}>
+    className={`${displayClass} items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink ${className}`}>
     <span className="relative flex size-2" aria-hidden="true">
       {!isOffline && <span className={`absolute inline-flex size-full animate-ping rounded-full opacity-70 ${dotClass} [animation-duration:2s]`} />}
       <span className={`relative inline-flex size-2 rounded-full ${dotClass}`} />

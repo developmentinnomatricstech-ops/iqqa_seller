@@ -106,7 +106,7 @@ export default function OfflineNotice() {
     </dialog>}
 
     {dismissed && <div role="status" aria-live="polite"
-      className="enter fixed bottom-4 right-4 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface px-4 py-3 text-sm shadow-xl">
+      className="enter fixed inset-x-3 bottom-20 z-50 flex items-center gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface px-4 py-3 text-sm shadow-xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:max-w-sm">
       <WifiOff size={17} className="shrink-0 text-accent" aria-hidden="true" />
       <span className="font-medium text-ink">You&apos;re offline. Check your internet connection.</span>
       <Button variant="ghost" className="min-h-8 shrink-0 px-2.5 py-1 text-xs" onClick={retryConnection} disabled={checking}>

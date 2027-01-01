@@ -41,13 +41,17 @@ export default function StoreFields({ store, onChange }) {
       </h3>
       <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
         {store.hours.map((entry, index) => <div key={entry.day}
-          className="grid grid-cols-2 items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-canvas/50 sm:grid-cols-[140px_1fr_1fr_auto]">
-          <span className="col-span-2 text-sm font-semibold text-ink sm:col-span-1">{entry.day}</span>
-          <input aria-label={entry.day + ' opening time'} className="control" type="time" required value={entry.opens}
+          className="grid grid-cols-2 items-center gap-2 px-3 py-3 transition-colors hover:bg-canvas/50 sm:grid-cols-[140px_1fr_1fr_auto] sm:gap-2.5 sm:px-4 sm:py-2.5">
+          <div className="col-span-2 flex items-center justify-between sm:col-span-1 sm:block">
+            <span className="text-sm font-semibold text-ink">{entry.day}</span>
+            <label className="flex items-center gap-1.5 text-xs font-medium text-muted sm:hidden"><input type="checkbox" className="size-4 accent-accent" checked={entry.closed}
+              onChange={(event) => hour(index, { closed: event.target.checked })} /> Closed</label>
+          </div>
+          <input aria-label={entry.day + ' opening time'} className="control min-w-0 text-xs sm:text-[14px]" type="time" required value={entry.opens}
             disabled={entry.closed} onChange={(event) => hour(index, { opens: event.target.value })} />
-          <input aria-label={entry.day + ' closing time'} className="control" type="time" required value={entry.closes}
+          <input aria-label={entry.day + ' closing time'} className="control min-w-0 text-xs sm:text-[14px]" type="time" required value={entry.closes}
             disabled={entry.closed} onChange={(event) => hour(index, { closes: event.target.value })} />
-          <label className="flex items-center gap-2 px-1 text-sm font-medium text-muted"><input type="checkbox" className="size-4 accent-accent" checked={entry.closed}
+          <label className="hidden items-center gap-2 px-1 text-sm font-medium text-muted sm:flex"><input type="checkbox" className="size-4 accent-accent" checked={entry.closed}
             onChange={(event) => hour(index, { closed: event.target.checked })} /> Closed</label>
         </div>)}
       </div>

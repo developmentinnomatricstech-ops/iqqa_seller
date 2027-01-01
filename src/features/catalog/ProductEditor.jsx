@@ -188,7 +188,7 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
             {variants.length > 1 && <Button variant="danger" className="min-h-8 px-2.5 py-1 text-xs"
               onClick={() => setVariants((current) => current.filter(({ id }) => id !== variant.id))}><Trash2 size={13} aria-hidden="true" /> Remove variant</Button>}
           </div>
-          <div className="space-y-4 p-4">
+          <div className="space-y-4 p-3.5 sm:p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field icon={Tag} label="Pack size / variant label" maxLength={80} placeholder={variants.length === 1 ? 'Standard, or 500 g' : 'e.g. 500 g'}
                 value={variant.label} required={variants.length > 1} onChange={(event) => editVariant(variant.id, { label: event.target.value })} />
@@ -211,12 +211,12 @@ function StoreFields({ values, configured, onChange, commissionBps }) {
   const status = !configured ? 'Inventory not set' : !values.available ? 'Unavailable'
     : quantity === 0 ? 'Out of stock' : quantity <= values.lowStockAt ? 'Low stock' : 'In stock'
   return <>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 min-[460px]:grid-cols-3">
       <Field icon={IndianRupee} label="MRP (₹)" inputMode="decimal" placeholder="0.00" value={values.mrp} onChange={(event) => onChange({ mrp: event.target.value })} />
       <Field icon={IndianRupee} label="Selling price (₹)" inputMode="decimal" placeholder="0.00" value={values.price} onChange={(event) => onChange({ price: event.target.value })} />
       <Field icon={Boxes} label="Stock quantity" inputMode="numeric" placeholder="0" value={values.quantity} onChange={(event) => onChange({ quantity: event.target.value })} />
     </div>
-    {commission != null && <dl className="grid gap-3 sm:grid-cols-3">
+    {commission != null && <dl className="grid gap-2.5 min-[460px]:grid-cols-3 sm:gap-3">
       <div className="rounded-xl border border-line bg-surface p-3 text-sm">
         <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">Selling price</dt>
         <dd className="mt-1 font-semibold tabular-nums text-ink">{inr(price)}</dd>

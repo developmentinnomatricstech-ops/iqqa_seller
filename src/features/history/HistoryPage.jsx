@@ -159,10 +159,10 @@ function StoreHistory({ store }) {
   ), [state.products, query, statusFilter])
 
   const metrics = [
-    { label: 'Total history', value: state.loading ? '—' : allEntries.length, icon: History, highlight: true },
-    { label: 'Orders', value: state.loading ? '—' : state.orders.length, icon: ShoppingBag, highlight: false },
-    { label: 'Activity events', value: state.loading ? '—' : state.activity.length, icon: Activity, highlight: false },
-    { label: 'Product records', value: state.loading ? '—' : state.products.length, icon: Package, highlight: false },
+    { label: 'Total history', value: state.loading ? '—' : allEntries.length, icon: History, tone: 'border-accent/25 bg-accent-soft text-accent', bar: 'border-t-accent' },
+    { label: 'Orders', value: state.loading ? '—' : state.orders.length, icon: ShoppingBag, tone: 'border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-900/70 dark:bg-sky-950/60 dark:text-sky-400', bar: 'border-t-sky-500 dark:border-t-sky-400' },
+    { label: 'Activity events', value: state.loading ? '—' : state.activity.length, icon: Activity, tone: 'border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-900/70 dark:bg-amber-950/60 dark:text-amber-400', bar: 'border-t-amber-500 dark:border-t-amber-400' },
+    { label: 'Product records', value: state.loading ? '—' : state.products.length, icon: Package, tone: 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-400', bar: 'border-t-emerald-500 dark:border-t-emerald-400' },
   ]
 
   function switchTab(next) {
@@ -184,13 +184,13 @@ function StoreHistory({ store }) {
       {state.errors.map((message, index) => <p key={index}>{message}</p>)}
     </div>}
 
-    {state.loading ? <KpiSkeleton count={4} /> : <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {metrics.map(({ label, value, icon: Icon, highlight }) => <div key={label} className="panel flex items-start justify-between gap-3 p-5 transition-shadow hover:shadow-md">
+    {state.loading ? <KpiSkeleton count={4} /> : <div className="mb-5 grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 sm:mb-6 sm:gap-4 xl:grid-cols-4">
+      {metrics.map(({ label, value, icon: Icon, tone, bar }) => <div key={label} className={`panel flex items-start justify-between gap-3 border-t-3 ${bar} p-4 transition-shadow hover:shadow-md sm:p-5`}>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
-          <p className="mt-2 truncate text-2xl font-bold tracking-tight tabular-nums text-ink">{value}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted sm:text-xs">{label}</p>
+          <p className="mt-1.5 truncate text-xl font-bold tracking-tight tabular-nums text-ink sm:mt-2 sm:text-2xl">{value}</p>
         </div>
-        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${highlight ? 'border-accent bg-accent text-white shadow-xs' : 'border-ink bg-ink text-page shadow-xs'}`}>
+        <span className={`grid size-9 shrink-0 place-items-center rounded-xl border shadow-2xs sm:size-10 ${tone}`}>
           <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
         </span>
       </div>)}
@@ -203,7 +203,7 @@ function StoreHistory({ store }) {
       ['products', `Products (${state.products.length})`],
     ]} />
 
-    <section className="panel overflow-hidden">
+    <section className="panel overflow-hidden border-t-4 border-t-accent">
       <Toolbar>
         <SearchBox value={query} onChange={setQuery} placeholder="Search history…" />
         <div className="flex flex-wrap items-center gap-2">
@@ -220,9 +220,9 @@ function StoreHistory({ store }) {
           empty="No history records found."
           columns={[
             { key: 'kind', label: 'Type', render: (row) => <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-              {row.kind === 'Order' ? <ShoppingBag size={14} className="text-accent" aria-hidden="true" />
-                : row.kind === 'Activity' ? <Clock size={14} className="text-muted" aria-hidden="true" />
-                  : <Package size={14} className="text-muted" aria-hidden="true" />}
+              {row.kind === 'Order' ? <ShoppingBag size={14} className="text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                : row.kind === 'Activity' ? <Clock size={14} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                  : <Package size={14} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />}
               {row.kind}
             </span> },
             { key: 'title', label: 'Record', render: (row) => <strong className="font-semibold capitalize text-ink">{row.title}</strong> },

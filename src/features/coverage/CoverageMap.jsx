@@ -128,7 +128,7 @@ export default function CoverageMap({ coverage, draft, onAddPoint, onMovePoint, 
 
   // Keep drawing state on the wrapper so Leaflet retains its map element classes.
   return <div className={`relative isolate${draft ? ' coverage-map-drawing' : ''}${mapType === 'satellite' ? ' coverage-map-satellite' : ''}`}>
-    <div ref={element} className="coverage-map h-[390px] w-full sm:h-[480px]"
+    <div ref={element} className="coverage-map h-[320px] w-full sm:h-[440px] lg:h-[480px]"
       aria-label="Map showing shop location, delivery radius and excluded areas" />
 
     <div className="gmap-control-group absolute left-3 top-3 z-[900] flex overflow-hidden rounded-lg">

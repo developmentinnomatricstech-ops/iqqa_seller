@@ -26,7 +26,7 @@ export default function ProductsPage() {
       { key: 'reason', label: 'Review reason', render: (row) => <span className="text-muted">{row.reason || '—'}</span> },
       { key: 'actions', label: 'Actions', align: 'right', render: (row) => <div className="flex flex-wrap justify-end gap-1.5">
         <Button className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setEditor(row)}><Pencil size={13} aria-hidden="true" /> Edit</Button>
-        {row.status !== 'INACTIVE' && <Button variant="danger" className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setConfirmation({ row, deleting: false })}><Ban size={13} aria-hidden="true" /> Deactivate</Button>}
+        {row.status !== 'INACTIVE' && <Button variant="warning" className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setConfirmation({ row, deleting: false })}><Ban size={13} aria-hidden="true" /> Deactivate</Button>}
         <Button variant="danger" className="min-h-8 px-2.5 py-1.5 text-xs" onClick={() => setConfirmation({ row, deleting: true })}><Trash2 size={13} aria-hidden="true" /> Delete</Button>
       </div> },
     ]} />
@@ -35,7 +35,7 @@ export default function ProductsPage() {
         onClose={close} onSaving={setSaving} onSave={() => { setEditor(null); reload(); emitRealtime(['products', 'activity']) }} />
     </Dialog>}
     {confirmation && <Dialog title={confirmation.deleting ? 'Delete product' : 'Deactivate product'} onClose={() => setConfirmation(null)}>
-      <Form submitVariant="danger" label={confirmation.deleting ? 'Delete product' : 'Deactivate'} success={confirmation.deleting ? 'Product deleted' : 'Product deactivated'}
+      <Form submitVariant={confirmation.deleting ? 'danger' : 'warning'} label={confirmation.deleting ? 'Delete product' : 'Deactivate'} success={confirmation.deleting ? 'Product deleted' : 'Product deactivated'}
         onClose={() => setConfirmation(null)} onSave={async () => {
         const path = 'products/' + confirmation.row.id
         await (confirmation.deleting ? remove(path) : change(path + '/deactivate', {}))

@@ -229,27 +229,27 @@ export default function OnboardingForm({ record, onDone }) {
       <div className="h-1.5 w-full bg-canvas">
         <div className="h-full bg-accent transition-all duration-300" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
-      <div className="flex items-center justify-between border-b border-line px-5 py-4">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3.5 sm:px-5 sm:py-4">
         <div className="flex items-center gap-2.5">
           <img src="/images/iqqa-logo.png" alt="IQQA" className="size-7 rounded-lg ring-1 ring-line" />
           <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted">IQQA Seller</span>
         </div>
         <span className="rounded-full bg-canvas px-2.5 py-0.5 text-xs font-semibold tabular-nums text-ink">{step + 1} / {steps.length}</span>
       </div>
-      <ol aria-label="Application steps" className="flex gap-2 overflow-x-auto p-3 lg:flex-col lg:gap-1 lg:p-3.5">
+      <ol aria-label="Application steps" className="no-scrollbar flex snap-x snap-mandatory gap-1.5 overflow-x-auto p-2.5 lg:flex-col lg:gap-1 lg:p-3.5">
         {steps.map((heading, index) => {
           const done = index < step
           const current = index === step
           const visited = index <= maxStep
           const clickable = visited && !current && !uploadBusy && !editingArea
-          return <li key={heading} aria-current={current ? 'step' : undefined} className="shrink-0 lg:shrink">
+          return <li key={heading} aria-current={current ? 'step' : undefined} className="shrink-0 snap-start lg:shrink">
             <button type="button" disabled={!clickable} onClick={() => clickable && setStep(index)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-all disabled:cursor-default ${current
+              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition-all disabled:cursor-default lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm ${current
                 ? 'bg-ink font-semibold text-page shadow-xs'
                 : visited
                   ? 'font-medium text-ink hover:bg-canvas'
                   : 'font-medium text-muted opacity-75'}`}>
-              <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold transition-colors ${current
+              <span className={`grid size-6 shrink-0 place-items-center rounded-lg text-[11px] font-bold transition-colors lg:size-7 lg:text-xs ${current
                 ? 'bg-accent text-white'
                 : done
                   ? 'bg-accent-soft text-accent-text ring-1 ring-accent/25'
@@ -263,8 +263,8 @@ export default function OnboardingForm({ record, onDone }) {
       </ol>
     </aside>
 
-    <section className="panel overflow-hidden border-t-4 border-t-accent">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/50 px-6 py-5 sm:px-8">
+    <section className="panel min-w-0 overflow-hidden border-t-4 border-t-accent">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/50 px-4 py-4 sm:px-8 sm:py-5">
         <div className="flex items-center gap-3.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent ring-1 ring-accent/20">
             <StepIcon size={19} aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function OnboardingForm({ record, onDone }) {
         </div>
       </div>
 
-      <div key={step} className="enter p-6 sm:p-8">
+      <div key={step} className="enter p-4 sm:p-8">
         <Form
           label={step === steps.length - 1 ? 'Submit application' : <>Continue <ArrowRight size={15} aria-hidden="true" /></>}
           success={step === steps.length - 1 ? 'Submitted for review' : null}

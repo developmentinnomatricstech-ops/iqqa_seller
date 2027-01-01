@@ -63,11 +63,11 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
         onMovePoint={(index, point) => setDraft((current) => current &&
           ({ ...current, points: current.points.map((value, i) => i === index ? point : value) }))} />
     </div>
-    <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-muted">
-      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1">
+    <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium">
+      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300">
         <span className="size-2 rounded-full bg-[#1e8e3e]" aria-hidden="true" /> Green: delivery radius
       </span>
-      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1">
+      <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50/80 px-3 py-1 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
         <span className="size-2 rounded-full bg-[#d93025]" aria-hidden="true" /> Red: excluded areas
       </span>
     </div>
@@ -75,12 +75,12 @@ export default function CoverageEditor({ value, onChange, onEditingChange = () =
       <h3 className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
         <Ban size={16} className="text-accent" aria-hidden="true" /> Excluded areas
       </h3>
-      {!draft && <Button disabled={exclusions.length >= 6} onClick={() => start({ id: crypto.randomUUID(), name: '', points: [] })}><Plus size={15} /> Draw area</Button>}
+      {!draft && <Button className="w-full sm:w-auto" disabled={exclusions.length >= 6} onClick={() => start({ id: crypto.randomUUID(), name: '', points: [] })}><Plus size={15} /> Draw area</Button>}
     </div>
-    {draft ? <div className="rounded-xl border border-line bg-canvas/50 p-4">
+    {draft ? <div className="rounded-xl border border-line bg-canvas/50 p-3.5 sm:p-4">
       <Field icon={MapPin} label="Area name" maxLength={80} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
       <p className="my-2.5 text-xs text-muted">{draft.points.length} of 4 vertices. Three are required.</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-initial">
         <Button variant="danger" onClick={() => setDraft({ ...draft, points: draft.points.slice(0, -1) })} disabled={!draft.points.length}>Remove last vertex</Button>
         <Button onClick={() => start(null)}>Cancel area</Button>
         <Button variant="primary" onClick={saveArea} disabled={!draft.name.trim() || draft.points.length < 3}>Save area</Button>

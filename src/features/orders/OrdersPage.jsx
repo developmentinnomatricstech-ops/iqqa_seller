@@ -55,7 +55,7 @@ function StoreOrders({ storeId, pickups }) {
     {error && <p role="alert" className="alert-error mb-4">{error}</p>}
     {!rows && !error && <OrderListSkeleton count={3} label="Loading orders…" />}
     {rows?.length === 0 && <div className="panel flex flex-col items-center gap-3 px-6 py-14 text-center text-sm text-muted">
-      <span className="grid size-11 place-items-center rounded-full border border-line bg-canvas text-muted">
+      <span className="grid size-11 place-items-center rounded-full border border-accent/25 bg-accent-soft text-accent">
         {pickups ? <ClipboardCheck size={20} /> : <ShoppingBag size={20} />}
       </span>
       <span>No orders for this store.</span>
@@ -64,15 +64,21 @@ function StoreOrders({ storeId, pickups }) {
       {rows?.map((row) => {
         const showAction = pickups ? row.status === 'PACKED' : ['NEW', 'PREPARING'].includes(row.status)
         const showCode = code?.id === row.id && row.status === 'PACKED'
-        return <article key={row.id} className="panel overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/50 px-5 py-3.5">
+        const effectiveStatus = row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status
+        const cardAccent = effectiveStatus === 'DELIVERED' ? 'border-l-4 border-l-emerald-500 dark:border-l-emerald-400'
+          : effectiveStatus === 'CANCELLED' ? 'border-l-4 border-l-rose-500 dark:border-l-rose-400'
+            : ['PACKED', 'PICKED_UP'].includes(effectiveStatus) ? 'border-l-4 border-l-sky-500 dark:border-l-sky-400'
+              : 'border-l-4 border-l-amber-500 dark:border-l-amber-400'
+        const onRefundHold = row.items.some((item) => item.earnings?.status === 'REFUND_HOLD')
+        return <article key={row.id} className={`panel overflow-hidden ${cardAccent}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-canvas/60 px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
             <strong className="text-sm font-bold tracking-tight text-ink">{row.storeName}{row.orderNumber ? ` · Order #${row.orderNumber}` : ''}</strong>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {row.paymentStatus && <Badge>{row.paymentMethod === 'RAZORPAY' ? 'Prepaid online' : row.paymentStatus === 'COLLECTED' ? 'COD collected' : 'COD pending'}</Badge>}
               <Badge>{(row.orderStatus === 'DELIVERED' ? 'DELIVERED' : row.status).replaceAll('_', ' ')}</Badge>
             </div>
           </div>
-          <ul className="divide-y divide-line px-5">{row.items.map((item) => <li key={item.variantId} className="flex items-center justify-between gap-3 py-3 text-sm">
+          <ul className="divide-y divide-line px-4 sm:px-5">{row.items.map((item) => <li key={item.variantId} className="flex items-center justify-between gap-3 py-3 text-sm">
             <div className="flex min-w-0 items-center gap-3">
               <ImageThumb src={item.image} alt={item.name} className="size-11 rounded-xl" />
               <div className="min-w-0">
@@ -82,22 +88,26 @@ function StoreOrders({ storeId, pickups }) {
             </div>
             <span className="shrink-0 font-semibold tabular-nums text-ink">₹{(item.pricePaise / 100).toFixed(2)}</span>
           </li>)}</ul>
-          {!pickups && row.items.some((item) => item.earnings) && <div className="mx-5 mb-4 space-y-1.5 rounded-xl border border-line bg-canvas/50 p-3.5 text-sm">
+          {!pickups && row.items.some((item) => item.earnings) && <div className={`mx-4 mb-4 space-y-1.5 rounded-xl border p-3 text-sm sm:mx-5 sm:p-3.5 ${onRefundHold
+            ? 'border-amber-200/80 bg-amber-50/60 dark:border-amber-900/60 dark:bg-amber-950/30'
+            : 'border-emerald-200/80 bg-emerald-50/55 dark:border-emerald-900/60 dark:bg-emerald-950/25'}`}>
             <p className="text-xs font-bold uppercase tracking-[0.06em] text-ink">Seller earnings</p>
             {row.items.filter((item) => item.earnings).map((item) => <p key={item.variantId} className="text-xs text-muted tabular-nums">
               <span className="font-semibold text-ink">{item.name} · {item.label}</span> · Commission ({item.earnings.commissionBps / 100}%): {inr(item.earnings.commissionPaise)}
               {' · Net at placement: ' + inr(item.earnings.sellerNetPaise)}
             </p>)}
-            <p className="pt-1 text-xs font-semibold tabular-nums text-accent-text">{row.items.some((item) => item.earnings?.status === 'REFUND_HOLD') ? 'Earnings on hold for refund review.'
-              : 'Eligible earnings: ' + inr(row.items.reduce((total, item) => total + (item.earnings?.eligiblePaise ?? 0), 0))}</p>
+            <p className={`pt-1 text-xs font-semibold tabular-nums ${onRefundHold ? 'text-amber-800 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'}`}>
+              {onRefundHold ? 'Earnings on hold for refund review.'
+                : 'Eligible earnings: ' + inr(row.items.reduce((total, item) => total + (item.earnings?.eligiblePaise ?? 0), 0))}
+            </p>
           </div>}
-          {(showAction || showCode) && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/30 px-5 py-3.5">
-            {showAction && <Button variant="primary" disabled={busy !== null} onClick={() => act(row)}>
+          {(showAction || showCode) && <div className="flex flex-col items-stretch gap-2.5 border-t border-line bg-canvas/30 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3.5">
+            {showAction && <Button variant="primary" className="w-full sm:w-auto" disabled={busy !== null} onClick={() => act(row)}>
               {busy === row.id && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
               {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
             </Button>}
-            {showCode && <p role="status" className="inline-flex items-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3.5 py-2 text-sm font-semibold tabular-nums text-accent-text">
-              <KeyRound size={15} className="text-accent" aria-hidden="true" />
+            {showCode && <p role="status" className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3.5 py-2 text-xs font-semibold tabular-nums text-accent-text sm:text-sm">
+              <KeyRound size={15} className="shrink-0 text-accent" aria-hidden="true" />
               Pickup code {code.code} · Expires {new Date(code.expiresAt).toLocaleTimeString()}
             </p>}
           </div>}
