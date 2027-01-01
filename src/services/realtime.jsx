@@ -10,7 +10,9 @@ const EVENT_CHANNEL_MAP = {
   'orders:updated': ['orders'],
   'sub-order:created': ['orders'],
   'sub-order:updated': ['orders'],
+  'pickup:created': ['orders'],
   'pickup:updated': ['orders'],
+  'pickups:updated': ['orders'],
   'product:created': ['products'],
   'product:updated': ['products'],
   'product:deleted': ['products'],
@@ -19,6 +21,7 @@ const EVENT_CHANNEL_MAP = {
   'seller:updated': ['seller'],
   'seller:status': ['seller'],
   'onboarding:updated': ['seller'],
+  'store:created': ['stores'],
   'store:updated': ['stores'],
   'stores:updated': ['stores'],
   'bank:updated': ['bank', 'activity'],
@@ -68,8 +71,18 @@ export function RealtimeProvider({ children }) {
   useEffect(() => {
     let disposed = false
     let failCount = 0
+    let retryTimer = null
+    let needsReconnectRefresh = false
+
+    function clearRetry() {
+      if (retryTimer) {
+        clearTimeout(retryTimer)
+        retryTimer = null
+      }
+    }
 
     function disconnectSocket() {
+      clearRetry()
       if (socketRef.current) {
         socketRef.current.removeAllListeners()
         socketRef.current.disconnect()
@@ -77,8 +90,17 @@ export function RealtimeProvider({ children }) {
       }
     }
 
+    function scheduleRetry() {
+      if (disposed || retryTimer) return
+      retryTimer = setTimeout(() => {
+        retryTimer = null
+        if (!disposed && !socketRef.current?.connected) connectSocket()
+      }, 45000)
+    }
+
     function connectSocket() {
       if (disposed) return
+      clearRetry()
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         disconnectSocket()
         notifyStatus('offline')
@@ -99,7 +121,7 @@ export function RealtimeProvider({ children }) {
 
       const socket = io(url, {
         path,
-        auth: { token, role },
+        auth: (callback) => callback({ token: getAccessToken(), role }),
         withCredentials: true,
         transports: ['websocket', 'polling'],
         reconnection: true,
@@ -113,19 +135,26 @@ export function RealtimeProvider({ children }) {
         if (disposed) return
         failCount = 0
         notifyStatus('connected')
+        if (needsReconnectRefresh) {
+          needsReconnectRefresh = false
+          emitRealtime(['orders', 'products', 'stores', 'seller', 'bank', 'activity'], { source: 'reconnect' })
+        }
       })
 
       socket.on('disconnect', () => {
         if (disposed) return
+        needsReconnectRefresh = true
         notifyStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'polling')
       })
 
       socket.on('connect_error', () => {
         if (disposed) return
         failCount += 1
+        needsReconnectRefresh = true
         if (failCount >= 2) {
           disconnectSocket()
           notifyStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'polling')
+          scheduleRetry()
         }
       })
 
@@ -144,7 +173,7 @@ export function RealtimeProvider({ children }) {
 
       for (const genericEvent of ['realtime:update', 'seller:event']) {
         socket.on(genericEvent, (payload) => {
-          const channel = payload?.channel || payload?.topic || payload?.resource || '*'
+          const channel = payload?.channels || payload?.channel || payload?.topic || payload?.resource || '*'
           emitRealtime(channel, payload)
         })
       }
@@ -153,22 +182,29 @@ export function RealtimeProvider({ children }) {
     connectSocket()
 
     const onAuthChanged = () => connectSocket()
+    const onTokenRefreshed = () => {
+      if (!socketRef.current?.connected) connectSocket()
+    }
     const onOnline = () => {
+      needsReconnectRefresh = true
       notifyStatus('polling')
       connectSocket()
     }
     const onOffline = () => {
+      needsReconnectRefresh = true
       disconnectSocket()
       notifyStatus('offline')
     }
 
     window.addEventListener('iqqa-auth-changed', onAuthChanged)
+    window.addEventListener('iqqa-token-refreshed', onTokenRefreshed)
     window.addEventListener('online', onOnline)
     window.addEventListener('offline', onOffline)
 
     return () => {
       disposed = true
       window.removeEventListener('iqqa-auth-changed', onAuthChanged)
+      window.removeEventListener('iqqa-token-refreshed', onTokenRefreshed)
       window.removeEventListener('online', onOnline)
       window.removeEventListener('offline', onOffline)
       disconnectSocket()

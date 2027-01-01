@@ -44,7 +44,12 @@ export function refreshSession() {
     const version = sessionVersion
     pendingRefresh = authClient.post('/auth/refresh', authContext)
       .then(({ data }) => {
-        if (version === sessionVersion) accessToken = data.data.accessToken
+        if (version === sessionVersion) {
+          accessToken = data.data.accessToken
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('iqqa-token-refreshed', { detail: { hasToken: Boolean(accessToken) } }))
+          }
+        }
         return data.data
       })
       .finally(() => { pendingRefresh = null })
