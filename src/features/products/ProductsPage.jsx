@@ -4,7 +4,7 @@ import { useOutletContext } from 'react-router-dom'
 import { Badge, Button, Dialog, Form, PageHeader } from '../../components/ui'
 import { emitRealtime } from '../../services/realtime'
 import RemoteTable from '../catalog/RemoteTable'
-import ProductEditor from '../catalog/ProductEditor'
+import ProductEditor, { DietaryMark, getSavedDietaryType } from '../catalog/ProductEditor'
 import { change, remove } from '../catalog/api'
 
 export default function ProductsPage() {
@@ -20,7 +20,13 @@ export default function ProductsPage() {
     <PageHeader title="Products" description="Manage products and stock across your stores."
       action={<Button variant="primary" onClick={() => setEditor({})}><Plus size={16} aria-hidden="true" /> Add product</Button>} />
     <RemoteTable path="products" version={version} filters={['PENDING','APPROVED','REJECTED','INACTIVE']} columns={[
-      { key: 'name', label: 'Product', render: (row) => <strong className="font-semibold text-ink">{row.name}</strong> },
+      { key: 'name', label: 'Product', render: (row) => {
+        const dietary = getSavedDietaryType(row)
+        return <span className="inline-flex items-center gap-2">
+          <DietaryMark type={dietary} />
+          <strong className="font-semibold text-ink">{row.name}</strong>
+        </span>
+      } },
       { key: 'categoryName', label: 'Category', render: (row) => <span className="text-muted">{row.categoryName || '—'}</span> },
       { key: 'status', label: 'Approval', render: (row) => <Badge>{row.status}</Badge> },
       { key: 'reason', label: 'Review reason', render: (row) => <span className="text-muted">{row.reason || '—'}</span> },

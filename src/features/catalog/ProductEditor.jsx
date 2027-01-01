@@ -8,6 +8,51 @@ import ProductPhotos from './ProductPhotos'
 const units = ['kg', 'g', 'litre', 'ml', 'pack', 'piece']
 const freshVariant = () => ({ id: crypto.randomUUID(), label: '', unit: 'piece' })
 const inventoryKey = (storeId, variantId) => storeId + ':' + variantId
+const DIETARY_STORAGE_KEY = 'iqqa-product-dietary'
+
+function readDietaryMap() {
+  try {
+    const raw = localStorage.getItem(DIETARY_STORAGE_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function getSavedDietaryType(product) {
+  if (!product) return ''
+  const fromApi = product.dietaryType || product.foodType || (product.isVeg === true ? 'VEG' : product.isVeg === false ? 'NON_VEG' : '')
+  if (fromApi === 'VEG' || fromApi === 'NON_VEG') return fromApi
+  const stored = product.id ? readDietaryMap()[product.id] : ''
+  return stored === 'VEG' || stored === 'NON_VEG' ? stored : ''
+}
+
+function writeDietaryType(productId, value) {
+  if (!productId) return
+  try {
+    const next = readDietaryMap()
+    if (value === 'VEG' || value === 'NON_VEG') next[productId] = value
+    else delete next[productId]
+    localStorage.setItem(DIETARY_STORAGE_KEY, JSON.stringify(next))
+  } catch {}
+}
+
+export function DietaryMark({ type, className = '' }) {
+  if (type !== 'VEG' && type !== 'NON_VEG') return null
+  const isVeg = type === 'VEG'
+  return <span
+    aria-label={isVeg ? 'Veg' : 'Non-Veg'}
+    title={isVeg ? 'Veg' : 'Non-Veg'}
+    className={`inline-grid size-4 shrink-0 place-items-center rounded-[4px] border-[1.5px] bg-white dark:bg-surface ${isVeg
+      ? 'border-[#0f8a43] dark:border-[#22c55e]'
+      : 'border-[#d93025] dark:border-[#ef4444]'} ${className}`}>
+    {isVeg
+      ? <span className="size-2 rounded-full bg-[#0f8a43] dark:bg-[#22c55e]" />
+      : <svg viewBox="0 0 10 10" className="size-2.5 fill-[#d93025] dark:fill-[#ef4444]" aria-hidden="true">
+          <polygon points="5,1.4 8.8,8.4 1.2,8.4" />
+        </svg>}
+  </span>
+}
 
 function storeValues(variant, existing, storeId) {
   const prices = existing ?? variant
@@ -82,6 +127,7 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
   const [categoryId, setCategory] = useState(product?.categoryId ?? '')
   const [subcategoryId, setSubcategory] = useState(product?.subcategoryId ?? '')
   const [storeId, setStoreId] = useState(selectedStore?.id ?? stores[0]?.id ?? '')
+  const [dietaryType, setDietaryType] = useState(() => getSavedDietaryType(product))
   const [variants, setVariants] = useState(() => product?.variants.length ? product.variants : [freshVariant()])
   const [photos, setPhotos] = useState(() => (product?.images ?? []).map((image) => ({ ...image, key: image.id })))
   const [initialInventory] = useState(() => new Map((product?.inventory ?? []).map((row) => [inventoryKey(row.storeId, row.variantId), row])))
@@ -104,7 +150,7 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
       }
     })
     const labels = new Set()
-    const payload = {
+    const basePayload = {
       ...(product ? { expectedUpdatedAt: product.updatedAt } : { draftId }),
       name: fields.get('name'), brand: fields.get('brand'), description: fields.get('description'),
       categoryId, subcategoryId: subcategoryId || null, available: fields.has('available'),
@@ -119,9 +165,23 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
       inventory,
       images: photos.map(({ id, key }) => id ? { id } : { uploadKey: key }),
     }
+    const payload = (dietaryType || 'dietaryType' in (product ?? {}))
+      ? { ...basePayload, dietaryType: dietaryType || null }
+      : basePayload
     onSaving(true)
     try {
-      await saveProductEditor(product?.id, payload, photos)
+      let saved
+      try {
+        saved = await saveProductEditor(product?.id, payload, photos)
+      } catch (failure) {
+        const msg = String(failure?.message || '').toLowerCase()
+        if ('dietaryType' in payload && (msg.includes('dietarytype') || msg.includes('unrecognized'))) {
+          saved = await saveProductEditor(product?.id, basePayload, photos)
+        } else {
+          throw failure
+        }
+      }
+      writeDietaryType(saved?.id ?? product?.id, dietaryType)
       onSave()
     } finally {
       onSaving(false)
@@ -144,11 +204,38 @@ function ProductForm({ product, taxonomy, stores, selectedStore, onSave, onClose
     <SelectField icon={FolderTree} label="Subcategory" value={subcategoryId} placeholder="No subcategory" disabled={!categoryId}
       options={subcategories} onChange={(event) => setSubcategory(event.target.value)} />
     <Field icon={FileText} label="Description" required full><textarea className="control" name="description" rows={3} maxLength={1500} required defaultValue={product?.description} /></Field>
-    <div className="sm:col-span-2">
-      <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-canvas/45 px-4 py-2.5 text-sm font-medium text-ink">
-        <input name="available" type="checkbox" defaultChecked={product?.available ?? true} className="size-4 accent-accent" />
-        Available in catalog
-      </label>
+    <div className="space-y-3 sm:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-canvas/45 px-4 py-2.5 text-sm font-medium text-ink">
+          <input name="available" type="checkbox" defaultChecked={product?.available ?? true} className="size-4 accent-accent" />
+          Available in catalog
+        </label>
+        <div role="group" aria-label="Food preference (optional)" className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-muted">Food type <span className="font-normal">(optional)</span></span>
+          <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-canvas/45 p-1">
+            <button type="button" onClick={() => setDietaryType('')} aria-pressed={dietaryType === ''}
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${dietaryType === ''
+                ? 'bg-ink text-page shadow-xs'
+                : 'text-muted hover:bg-surface hover:text-ink'}`}>
+              None
+            </button>
+            <button type="button" onClick={() => setDietaryType((current) => current === 'VEG' ? '' : 'VEG')} aria-pressed={dietaryType === 'VEG'}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${dietaryType === 'VEG'
+                ? 'border-[#0f8a43] bg-[#eaf7ef] text-[#0b6b33] shadow-2xs dark:border-[#22c55e] dark:bg-[#102b1c] dark:text-[#4ade80]'
+                : 'border-transparent text-ink hover:bg-surface'}`}>
+              <DietaryMark type="VEG" />
+              <span>Veg</span>
+            </button>
+            <button type="button" onClick={() => setDietaryType((current) => current === 'NON_VEG' ? '' : 'NON_VEG')} aria-pressed={dietaryType === 'NON_VEG'}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${dietaryType === 'NON_VEG'
+                ? 'border-[#d93025] bg-[#fdeceb] text-[#b32017] shadow-2xs dark:border-[#ef4444] dark:bg-[#2d1212] dark:text-[#f87171]'
+                : 'border-transparent text-ink hover:bg-surface'}`}>
+              <DietaryMark type="NON_VEG" />
+              <span>Non-Veg</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <ProductPhotos photos={photos} onChange={setPhotos} />
