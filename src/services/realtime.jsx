@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { RefreshCw } from 'lucide-react'
 import { io } from 'socket.io-client'
 import toast from 'react-hot-toast'
 import { getAccessToken, role } from './apiClient'
@@ -31,7 +32,14 @@ const EVENT_CHANNEL_MAP = {
 
 const listeners = new Map()
 let currentStatus = 'polling'
+let currentUpdatedAt = Date.now()
 const statusListeners = new Set()
+const updatedAtListeners = new Set()
+
+function touchSync(timestamp = Date.now()) {
+  currentUpdatedAt = timestamp
+  for (const listener of updatedAtListeners) listener(timestamp)
+}
 
 function notifyStatus(next) {
   if (currentStatus === next) return
@@ -40,6 +48,7 @@ function notifyStatus(next) {
 }
 
 export function emitRealtime(channels, payload = null) {
+  touchSync()
   const list = Array.isArray(channels) ? channels : [channels]
   const called = new Set()
   for (const channel of list) {
@@ -134,6 +143,7 @@ export function RealtimeProvider({ children }) {
       socket.on('connect', () => {
         if (disposed) return
         failCount = 0
+        touchSync()
         notifyStatus('connected')
         if (needsReconnectRefresh) {
           needsReconnectRefresh = false
@@ -269,26 +279,60 @@ export function useRealtimeRefresh(channels, onRefresh, { intervalMs = 15000, en
   }, [channelKey, intervalMs, enabled])
 }
 
+function formatSyncTime(timestamp) {
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date(timestamp))
+}
+
 export function RealtimeBadge({ className = '' }) {
   const status = useRealtimeStatus()
+  const [updatedAt, setUpdatedAt] = useState(currentUpdatedAt)
+  const [spinning, setSpinning] = useState(false)
+
+  useEffect(() => {
+    updatedAtListeners.add(setUpdatedAt)
+    return () => updatedAtListeners.delete(setUpdatedAt)
+  }, [])
+
   const isSocket = status === 'connected'
   const isOffline = status === 'offline'
   const dotClass = isOffline
-    ? 'bg-red-600'
+    ? 'bg-red-500'
     : isSocket
-      ? 'bg-green-600'
+      ? 'bg-emerald-500'
       : 'bg-accent'
-  const label = isOffline ? 'Offline' : isSocket ? 'Live' : 'Live sync'
+  const label = isOffline ? 'Offline' : isSocket ? 'Live Socket.IO' : 'Live sync'
 
   const displayClass = /\bhidden\b/.test(className) ? '' : 'inline-flex'
 
+  function handleManualSync() {
+    setSpinning(true)
+    emitRealtime(['orders', 'products', 'stores', 'seller', 'bank', 'activity'], { source: 'realtime' })
+    setTimeout(() => setSpinning(false), 600)
+  }
+
   return <span
-    title={isSocket ? 'Connected to real-time WebSocket updates' : isOffline ? 'No internet connection' : 'Auto-syncing live updates'}
-    className={`${displayClass} items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink ${className}`}>
-    <span className="relative flex size-2" aria-hidden="true">
-      {!isOffline && <span className={`absolute inline-flex size-full animate-ping rounded-full opacity-70 ${dotClass} [animation-duration:2s]`} />}
+    title={isSocket ? 'Connected to real-time Socket.IO updates' : isOffline ? 'No internet connection' : 'Auto-syncing live updates'}
+    className={`${displayClass} items-center gap-2 whitespace-nowrap rounded-full border border-line bg-canvas/80 px-3 py-1 text-xs shadow-2xs ${className}`}>
+    <span className="relative flex size-2 shrink-0" aria-hidden="true">
+      {!isOffline && <span className={`absolute inline-flex size-full animate-ping rounded-full opacity-60 ${dotClass} [animation-duration:2.2s]`} />}
       <span className={`relative inline-flex size-2 rounded-full ${dotClass}`} />
     </span>
-    <span>{label}</span>
+    <span className="font-semibold text-ink">{label}</span>
+    <span className="text-muted tabular-nums">· {formatSyncTime(updatedAt)}</span>
+    <button
+      type="button"
+      onClick={handleManualSync}
+      aria-label="Sync live updates"
+      title="Sync live updates"
+      className="inline-flex size-5 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+      <RefreshCw size={12.5} className={spinning ? 'animate-spin' : ''} aria-hidden="true" />
+    </button>
   </span>
 }

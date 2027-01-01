@@ -57,7 +57,7 @@ export default function SellerLayout() {
       <aside className="absolute inset-y-0 left-0 w-[min(84vw,296px)] shadow-2xl">
         <Button variant="ghost" aria-label="Close menu" className="absolute right-3 top-4 z-10 min-h-9 p-2" onClick={() => setMobileOpen(false)}><X size={18} /></Button>
         <Sidebar onNavigate={() => setMobileOpen(false)} footer={<div className="space-y-3 border-t border-line bg-canvas/40 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="grid size-8.5 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-white shadow-xs">{initials}</div>
               <div className="min-w-0 text-xs leading-tight">
@@ -81,12 +81,12 @@ export default function SellerLayout() {
           <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden min-h-9 shrink-0 p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </Button>
-          <span className="hidden text-xs font-medium text-muted md:inline">Workspace</span>
-          <ChevronRight className="hidden shrink-0 text-muted/70 md:block" size={14} />
+          <span className="hidden text-xs font-medium text-muted xl:inline">Workspace</span>
+          <ChevronRight className="hidden shrink-0 text-muted/70 xl:block" size={14} />
           <span className="truncate text-sm font-bold text-ink sm:text-[15px] sm:font-semibold">{page?.name || 'Seller'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <div className="relative flex w-24 items-center sm:w-44 md:w-48">
+          <div className="relative flex w-24 items-center sm:w-40 lg:w-48">
             <Store size={14} className="pointer-events-none absolute left-2.5 text-muted sm:left-3" aria-hidden="true" />
             <select aria-label="Selected store" className="control w-full truncate pl-7.5 pr-5 text-xs font-medium sm:pl-8.5 sm:pr-7 sm:text-sm"
               value={sellerAccess.selectedStore?.id ?? ''} onChange={(event) => sellerAccess.selectStore(event.target.value)}>
@@ -96,8 +96,8 @@ export default function SellerLayout() {
           </div>
           <RealtimeBadge className="hidden md:inline-flex" />
           <ThemeToggle />
-          <div className="hidden h-5 w-px bg-line md:block" aria-hidden="true" />
-          <div className="hidden items-center gap-2.5 md:flex">
+          <div className="hidden h-5 w-px bg-line lg:block" aria-hidden="true" />
+          <div className="hidden items-center gap-2.5 lg:flex">
             <div className="grid size-8.5 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-white shadow-xs">{initials}</div>
             <div className="text-xs leading-tight">
               <p className="font-semibold text-ink">{account.name}</p>
