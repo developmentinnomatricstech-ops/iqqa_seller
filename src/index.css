@@ -58,6 +58,24 @@
   button, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-line) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-line);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+  }
 }
 
 @layer components {

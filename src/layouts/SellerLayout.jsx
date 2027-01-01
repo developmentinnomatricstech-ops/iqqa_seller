@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChartNoAxesColumnIncreasing, ClipboardCheck, LayoutGrid, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ShoppingBag, Store, X } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight, ClipboardCheck, LayoutGrid, LogOut, Menu, Package, ShoppingBag, Store, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import { Button } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
@@ -18,12 +18,9 @@ function Sidebar({ collapsed = false, onNavigate, footer }) {
   return <div className="flex h-full flex-col bg-surface">
     <NavLink to="/" onClick={onNavigate} className={`flex h-[68px] shrink-0 items-center gap-3 border-b border-line ${collapsed ? 'justify-center px-2' : 'px-5'}`}>
       <img src="/images/iqqa-logo.png" alt="IQQA" className="size-9 shrink-0 rounded-[9px] ring-1 ring-line" />
-      {!collapsed && <div className="min-w-0">
-        <p className="truncate text-sm font-bold tracking-tight text-ink">IQQA Seller</p>
-        <p className="truncate text-[11px] text-muted">Seller workspace</p>
-      </div>}
+      {!collapsed && <p className="min-w-0 truncate text-sm font-bold tracking-tight text-ink">IQQA Seller</p>}
     </NavLink>
-    <nav aria-label="Main" className={`flex-1 space-y-5 overflow-y-auto py-5 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
+    <nav aria-label="Main" className={`no-scrollbar flex-1 space-y-4 overflow-y-auto py-4 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
       {navigation.map((group) => <div key={group.title}>
         {collapsed ? <div className="mx-2 mb-2.5 border-t border-line" /> : <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{group.title}</p>}
         <div className="space-y-1">
@@ -51,7 +48,22 @@ export default function SellerLayout() {
   const { pathname } = useLocation()
   const page = navigation.flatMap((group) => group.items).find((item) => item.path === pathname)
   return <div className="min-h-dvh bg-page lg:flex">
-    <aside className={`sticky top-0 hidden h-dvh shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:block ${collapsed ? 'w-[68px]' : 'w-[244px]'}`}><Sidebar collapsed={collapsed} /></aside>
+    <aside className={`sticky top-0 z-30 hidden h-dvh shrink-0 border-r border-line bg-surface transition-[width] duration-200 lg:block ${collapsed ? 'w-[68px]' : 'w-[244px]'}`}>
+      <div className="relative h-full w-full">
+        <Sidebar collapsed={collapsed} />
+        <div className="absolute -right-3.5 top-1/2 z-30 -translate-y-1/2">
+            <button
+              type="button"
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={() => setCollapsed(!collapsed)}
+              className="btn-animated grid size-7 place-items-center rounded-full border border-line bg-surface text-muted shadow-[0_2px_8px_rgba(15,23,42,0.08)] hover:border-accent hover:bg-accent hover:text-white hover:shadow-md dark:shadow-[0_2px_10px_rgba(0,0,0,0.5)] focus-visible:outline-2 focus-visible:outline-accent">
+              {collapsed ? <ChevronRight size={14} strokeWidth={2.2} aria-hidden="true" /> : <ChevronLeft size={14} strokeWidth={2.2} aria-hidden="true" />}
+            </button>
+        </div>
+      </div>
+    </aside>
     {mobileOpen && <div className="fixed inset-0 z-40 lg:hidden">
       <button aria-label="Close navigation" className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
       <aside className="absolute inset-y-0 left-0 w-[min(84vw,296px)] shadow-2xl">
@@ -78,9 +90,6 @@ export default function SellerLayout() {
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-line border-t-2 border-t-accent bg-surface/95 px-3 backdrop-blur-sm sm:h-[68px] sm:gap-3 sm:px-7">
         <div className="flex min-w-0 flex-1 items-center gap-2 text-sm sm:gap-2.5">
           <Button variant="ghost" aria-label="Open navigation" aria-expanded={mobileOpen} className="min-h-9 min-w-9 shrink-0 p-2 lg:hidden" onClick={() => setMobileOpen(true)}><Menu size={18} /></Button>
-          <Button variant="ghost" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} className="hidden min-h-9 shrink-0 p-2 lg:inline-flex" onClick={() => setCollapsed(!collapsed)}>
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          </Button>
           <span className="truncate text-sm font-bold text-ink sm:text-[15px] sm:font-semibold">{page?.name || 'Seller'}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">

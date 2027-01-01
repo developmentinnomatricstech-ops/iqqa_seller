@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ClipboardCheck, KeyRound, Loader2, RefreshCw, ShoppingBag } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, KeyRound, Loader2, RefreshCw, ShieldCheck, ShoppingBag } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
 import { LoadingProgressBar, OrderListSkeleton } from '../../components/Skeletons'
+import Tabs from '../../components/Tabs'
 import { Badge, Button, ImageThumb, PageHeader } from '../../components/ui'
 import { emitRealtime, useRealtimeRefresh } from '../../services/realtime'
 import { listOrders, pickupCode, prepareOrder } from './orders.service'
+import PickupOtpCard from './PickupOtpCard'
 import { inr } from '../catalog/api'
 
 export default function OrdersPage({ pickups = false }) {
@@ -19,6 +21,7 @@ function StoreOrders({ storeId, pickups }) {
   const [busy, setBusy] = useState(null)
   const [revision, refresh] = useState(0)
   const [code, setCode] = useState(null)
+  const [pickupTab, setPickupTab] = useState('all')
 
   const syncOrders = useCallback((silent = false) => {
     let active = true
@@ -46,11 +49,24 @@ function StoreOrders({ storeId, pickups }) {
     finally { setBusy(null) }
   }
 
-  const rows = pickups ? orders?.filter((row) => ['PACKED', 'PICKED_UP'].includes(row.status)) : orders
+  const allPickups = orders?.filter((row) => ['PACKED', 'PICKED_UP'].includes(row.status))
+  const awaitingPickups = allPickups?.filter((row) => row.status === 'PACKED' && !['DELIVERED', 'CANCELLED'].includes(row.orderStatus))
+  const completedPickups = allPickups?.filter((row) => row.status === 'PICKED_UP' || row.orderStatus === 'DELIVERED')
+  const rows = pickups
+    ? (pickupTab === 'awaiting' ? awaitingPickups : pickupTab === 'completed' ? completedPickups : allPickups)
+    : orders
+
   return <>
-    <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'} action={<Button disabled={loading} onClick={() => {
-      setError(''); setCode(null); refresh((value) => value + 1)
-    }}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh</Button>} />
+    <PageHeader title={pickups ? 'Pickup Verification' : 'Orders'}
+      description={pickups ? 'Generate rider handoff OTP codes and track verified pickups.' : undefined}
+      action={<Button disabled={loading} onClick={() => {
+        setError(''); setCode(null); refresh((value) => value + 1)
+      }}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh</Button>} />
+    {pickups && allPickups && <Tabs label="Pickup verification filter" value={pickupTab} onChange={setPickupTab} items={[
+      ['all', `All pickups (${allPickups.length})`],
+      ['awaiting', `Awaiting pickup (${awaitingPickups.length})`],
+      ['completed', `Verified / Delivered (${completedPickups.length})`],
+    ]} />}
     {loading && rows && <LoadingProgressBar className="mb-4 rounded-full" />}
     {error && <p role="alert" className="alert-error mb-4">{error}</p>}
     {!rows && !error && <OrderListSkeleton count={3} label="Loading orders…" />}
@@ -58,7 +74,7 @@ function StoreOrders({ storeId, pickups }) {
       <span className="grid size-11 place-items-center rounded-full border border-accent/25 bg-accent-soft text-accent">
         {pickups ? <ClipboardCheck size={20} /> : <ShoppingBag size={20} />}
       </span>
-      <span>No orders for this store.</span>
+      <span>{pickups && pickupTab !== 'all' ? 'No pickups in this category.' : 'No orders for this store.'}</span>
     </div>}
     <div className="grid gap-4">
       {rows?.map((row) => {
@@ -103,15 +119,30 @@ function StoreOrders({ storeId, pickups }) {
                 : 'Eligible earnings: ' + inr(row.items.reduce((total, item) => total + (item.earnings?.eligiblePaise ?? 0), 0))}
             </p>
           </div>}
-          {(showAction || showCode) && <div className="flex flex-col items-stretch gap-2.5 border-t border-line bg-canvas/30 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3.5">
-            {showAction && <Button variant="primary" className="w-full sm:w-auto" disabled={busy !== null} onClick={() => act(row)}>
-              {busy === row.id && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-              {pickups ? 'Show pickup code' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
-            </Button>}
-            {showCode && <p role="status" className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent/35 bg-accent-soft px-3.5 py-2 text-xs font-semibold tabular-nums text-accent-text sm:text-sm">
-              <KeyRound size={15} className="shrink-0 text-accent" aria-hidden="true" />
-              Pickup code {code.code} · Expires {new Date(code.expiresAt).toLocaleTimeString()}
-            </p>}
+          {(showAction || showCode) && <div className="space-y-3 border-t border-line bg-canvas/30 px-4 py-3.5 sm:px-5">
+            {showAction && !showCode && <div className="flex flex-wrap items-center justify-between gap-2.5">
+              {pickups && <p className="flex items-center gap-2 text-xs font-medium text-muted">
+                <ShieldCheck size={15} className="shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                Order is packed and ready for rider verification.
+              </p>}
+              <Button variant="primary" className="w-full sm:w-auto" disabled={busy !== null} onClick={() => act(row)}>
+                {busy === row.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : pickups ? <KeyRound size={15} aria-hidden="true" /> : null}
+                {pickups ? 'Show pickup OTP' : row.status === 'NEW' ? 'Start preparing' : 'Mark packed'}
+              </Button>
+            </div>}
+            {showCode && <PickupOtpCard
+              otp={code}
+              orderNumber={row.orderNumber}
+              regenerating={busy === row.id}
+              onRegenerate={() => act(row)}
+            />}
+          </div>}
+          {pickups && !showAction && (row.status === 'PICKED_UP' || row.orderStatus === 'DELIVERED') && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-canvas/35 px-4 py-2.5 text-xs sm:px-5">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 size={14} aria-hidden="true" />
+              {row.orderStatus === 'DELIVERED' ? 'OTP verified · Order delivered' : 'OTP verified · Handed over to rider'}
+            </span>
+            <span className="font-medium text-muted">Verification complete</span>
           </div>}
         </article>
       })}

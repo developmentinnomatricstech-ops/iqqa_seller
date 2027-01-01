@@ -6,6 +6,7 @@ import { Badge, Button, PageHeader, PanelHeader } from '../../components/ui'
 import { money } from '../../services/format'
 import { emitRealtime, useRealtimeRefresh } from '../../services/realtime'
 import { inr, list } from '../catalog/api'
+import PickupOtpCard from '../orders/PickupOtpCard'
 import { listOrders, pickupCode, prepareOrder } from '../orders/orders.service'
 
 function orderTotalPaise(row) {
@@ -72,10 +73,9 @@ function StoreDashboard({ store }) {
   const summary = useMemo(() => {
     const orders = state.orders
     const completed = orders.filter((row) => row.orderStatus === 'DELIVERED')
-    const pickups = orders.filter((row) => ['PACKED', 'PICKED_UP'].includes(row.status))
-    const pendingPickups = orders.filter((row) => row.status === 'PACKED')
+    const pendingPickups = orders.filter((row) => row.status === 'PACKED' && !['DELIVERED', 'CANCELLED'].includes(row.orderStatus))
     const salesPaise = completed.reduce((total, row) => total + orderTotalPaise(row), 0)
-    return { completed, pickups, pendingPickups, salesPaise }
+    return { completed, pendingPickups, salesPaise }
   }, [state.orders])
 
   async function handleOrderAdvance(row) {
@@ -172,7 +172,7 @@ function StoreDashboard({ store }) {
         <PanelHeader title="Recent orders" action={<Link to="/orders" className="subtle-link">View orders <ArrowRight size={14} aria-hidden="true" /></Link>} />
         {loading ? <ListSkeleton rows={4} /> : <div className="divide-y divide-line">
           {state.orders.slice(0, 6).map((row) => {
-            const canAdvance = ['NEW', 'PREPARING'].includes(row.status)
+            const canAdvance = ['NEW', 'PREPARING'].includes(row.status) && !['DELIVERED', 'CANCELLED'].includes(row.orderStatus)
             const totalItems = (row.items ?? []).reduce((sum, item) => sum + (item.quantity ?? 0), 0)
             return <div key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-canvas/60 sm:px-5">
               <div className="min-w-0">
@@ -200,7 +200,7 @@ function StoreDashboard({ store }) {
         {state.refreshing && <LoadingProgressBar />}
         <PanelHeader title="Pending pickups" action={<Link to="/pickups" className="subtle-link">View pickups <ArrowRight size={14} aria-hidden="true" /></Link>} />
         {loading ? <ListSkeleton rows={4} /> : <div className="divide-y divide-line">
-          {summary.pickups.slice(0, 6).map((row) => {
+          {summary.pendingPickups.slice(0, 6).map((row) => {
             const totalItems = (row.items ?? []).reduce((sum, item) => sum + (item.quantity ?? 0), 0)
             const showOtp = pickupOtp?.id === row.id && row.status === 'PACKED'
             return <div key={row.id} className="space-y-2 px-4 py-3.5 transition-colors hover:bg-canvas/60 sm:px-5">
@@ -208,26 +208,26 @@ function StoreDashboard({ store }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold tabular-nums text-ink">{row.orderNumber ? `Order #${row.orderNumber}` : 'Order'}</span>
-                    <Badge>{row.status.replaceAll('_', ' ')}</Badge>
+                    <Badge>{orderStatusLabel(row)}</Badge>
                   </div>
                   <p className="mt-0.5 text-xs text-muted tabular-nums">{totalItems} item{totalItems === 1 ? '' : 's'} · {inr(orderTotalPaise(row))}</p>
                 </div>
-                {row.status === 'PACKED' && <Button className="min-h-8 shrink-0 px-2.5 py-1.5 text-xs"
+                <Button className="min-h-8 shrink-0 px-2.5 py-1.5 text-xs"
                   disabled={busyOrderId !== null} onClick={() => handleShowPickupCode(row)}>
                   {busyOrderId === row.id ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <KeyRound size={13} className="text-accent" aria-hidden="true" />}
                   {showOtp ? 'Refresh OTP' : 'Pickup code'}
-                </Button>}
+                </Button>
               </div>
-              {showOtp && <p role="status" className="flex items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-xs font-semibold tabular-nums text-accent-text">
-                <span className="inline-flex items-center gap-1.5">
-                  <KeyRound size={14} className="text-accent" aria-hidden="true" />
-                  Code: <strong className="text-sm tracking-wider text-ink">{pickupOtp.code}</strong>
-                </span>
-                <span>Expires {new Date(pickupOtp.expiresAt).toLocaleTimeString()}</span>
-              </p>}
+              {showOtp && <PickupOtpCard
+                otp={pickupOtp}
+                orderNumber={row.orderNumber}
+                regenerating={busyOrderId === row.id}
+                onRegenerate={() => handleShowPickupCode(row)}
+                compact
+              />}
             </div>
           })}
-          {!summary.pickups.length && <div className="flex flex-col items-center gap-2 px-5 py-10 text-center text-sm text-muted">
+          {!summary.pendingPickups.length && <div className="flex flex-col items-center gap-2 px-5 py-10 text-center text-sm text-muted">
             <span className="grid size-10 place-items-center rounded-full border border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-900/70 dark:bg-sky-950/60 dark:text-sky-400"><ClipboardCheck size={18} /></span>
             <span>No pickups waiting.</span>
           </div>}
